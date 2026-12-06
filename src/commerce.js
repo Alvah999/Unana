@@ -33,3 +33,21 @@ export function recommendSize(variants,height) {
   const sizes=[...new Set(variants.filter(v=>v.stock>0).map(v=>v.size))].sort((a,b)=>a-b);
   return sizes.find(s=>s>=height)??null;
 }
+
+// Atomic outfit addition: reject the whole selection if any SKU cannot fit.
+export function addOutfit(cart, variants, lookup) {
+  if (!Array.isArray(variants) || !variants.length) return {ok:false,cart,reason:'empty'};
+  const counts = new Map();
+  for (const selected of variants) {
+    const v = lookup(selected?.id);
+    if (!v || !Number.isInteger(v.stock) || v.stock < 1) return {ok:false,cart,reason:'invalid',id:selected?.id};
+    counts.set(v.id,(counts.get(v.id)||0)+1);
+  }
+  const next = {...cart};
+  for (const [id,qty] of counts) {
+    const v=lookup(id),existing=cart[id]??0;
+    if (!Number.isInteger(existing)||existing<0||existing+qty>v.stock) return {ok:false,cart,reason:'stock',id};
+    next[id]=existing+qty;
+  }
+  return {ok:true,cart:next};
+}

@@ -23,6 +23,7 @@ jobs:
       - run: npm run build
         env:
           UNANA_PAGES: '1'
+      - run: printf '%s\n' "$GITHUB_SHA" > dist/build-id.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

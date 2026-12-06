@@ -4,6 +4,7 @@ import {SelectionTools,Showroom} from './SelectionStudio';
 import {decodeSelection} from './selection.js';
 import {MotionSection,Photo,PointerPhoto,Viewer} from './Media';
 import Storybook from './Storybook';
+import Welcome from './Welcome';
 import {products,categories,images,nav,money,findProduct,findVariant,colorNames,colorHex} from './data';
 import {filterProducts,changeCart,cartRows,totals,recommendSize,addOutfit} from './commerce';
 function useLocal(key,initial){
@@ -64,8 +65,8 @@ export default function App(){
  const p=modal?.type==='product'?findProduct(modal.id):null;
  return <><a className="skip-link" href="#shop">Дэлгүүр рүү шилжих</a><div className="announcement">Бяцхан ертөнц. Том мөрөөдөл.</div><header className="site-header"><div className="header-inner"><button className="icon mobile-menu" aria-label="Цэс" onClick={()=>setModal({type:'menu'})}><Menu/></button><nav className="left-nav" aria-label="Үндсэн цэс"><button onClick={()=>browse('new')}>Шинэ</button><button onClick={()=>browse('girls')}>Охид</button><button onClick={()=>browse('boys')}>Хөвгүүд</button><button onClick={()=>browse('baby')}>Нярай</button></nav><a className="wordmark" href="#top" aria-label="Унана нүүр"><img className="brand-logo" src={import.meta.env.BASE_URL+'images/brand/unana-logo.svg'} alt="Унана"/></a><div className="header-actions"><button className="icon" aria-label="Хайх" onClick={()=>setModal({type:'search'})}><Search size={22}/></button><button className="icon desktop-account" aria-label="Миний бүртгэл" onClick={()=>setModal({type:'account'})}><UserRound size={22}/></button><button className="icon desktop-heart" aria-label="Хадгалсан" onClick={()=>setModal({type:'wishlist'})}><Heart size={22}/></button><button className="icon bag" aria-label={'Сагс '+count} onClick={()=>setModal({type:'cart'})}><ShoppingBag size={22}/>{count>0&&<span>{count}</span>}</button></div></div></header>
  <main id="top">
- <Storybook image={images.hero}/>
- <MotionSection id="about-unana" className="hero"><div className="hero-image"><Photo src={images.hero} alt="Хүүхдийн загварын жишээ кампанит зураг" eager/></div><div className="hero-scrim"/><div className="hero-copy"><h1>Бяцхан<br/>ертөнц.</h1><p>Том мөрөөдөл.</p><button className="light-button" onClick={()=>browse('all')}>Коллекц үзэх <ArrowUpRight size={18}/></button></div><a className="scroll-cue" href="#categories" aria-label="Дараагийн хэсэг"><ArrowDown size={20}/></a></MotionSection>
+ <Storybook/>
+ <Welcome onBrowse={()=>browse('all')}/>
  <Showroom products={products.filter(p=>p.new)} onOpen={id=>setModal({type:'product',id})} likes={likes} onLike={like}/>
  <MotionSection className="editorial"><div className="editorial-media"><Photo src={images.winter} alt="Өвлийн загварын жишээ зураг"/></div><div className="editorial-copy"><h2>Дулаахан<br/>мөчүүд.</h2><p>Өвлийн бяцхан адал явдал.</p><button className="light-button" onClick={()=>browse('winter')}>Өвлийн сонголт <ArrowUpRight size={17}/></button></div></MotionSection>
  <MotionSection id="categories" className="categories section-pad"><div className="section-top"><h2>Өөрийн ертөнцөө нээ.</h2><button className="text-link" onClick={()=>browse()}>Бүгдийг үзэх <ArrowUpRight size={17}/></button></div><div className="category-grid">{categories.map(c=><button className="category-card" key={c.id} onClick={()=>browse(c.id)}><PointerPhoto src={c.image} alt={c.name+' жишээ зураг'}/><div className="category-label"><div><h3>{c.name}</h3><span>{c.sub}</span></div><span className="circle-arrow"><ArrowUpRight size={20}/></span></div></button>)}</div></MotionSection>

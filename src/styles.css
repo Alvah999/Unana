@@ -45,3 +45,6 @@ button.welcome-action:hover{background:#503b62}
 .fairytale-scroll{color:#695775}
 @media(max-width:760px){.unana-welcome{padding:90px 16px 100px;min-height:90svh}.welcome-content{gap:16px;padding:18px}.welcome-content h1{font-size:clamp(38px,10vw,60px)}.welcome-logo{width:115px}}
 @media(prefers-reduced-motion:reduce){.fairytale-enter{display:none}}
+
+/* Single welcome chapter: book opens onto a title page, then dissolves into the real welcome section. */
+.fairytale-page-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#44364e}.fairytale-pages .storybook-page-logo{width:55%;height:auto;object-fit:contain}.fairytale-page-welcome span{font-family:Georgia,serif;font-size:clamp(14px,2vw,24px)}.fairytale-intro{height:170svh}.fairytale-enter{background:#faf7fc;clip-path:none}.fairytale-pin{background:#eee8f4}@media(max-width:760px){.fairytale-intro{height:150svh}}@media(prefers-reduced-motion:reduce){.fairytale-intro{height:75svh}}

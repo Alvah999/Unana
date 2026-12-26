@@ -40,10 +40,12 @@ export interface ProductAsset {
 
 export interface PosterTextConfig {
   headline: string;
+  countdown: string;
   discount: string;
   subtitle: string;
   footer: string;
   showHeadline: boolean;
+  showCountdown: boolean;
   showDiscount: boolean;
   showSubtitle: boolean;
   showFooter: boolean;

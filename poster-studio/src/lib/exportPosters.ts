@@ -12,7 +12,8 @@ function slugify(input: string): string {
 export function getPosterFileName(poster: PosterConfig, scale: 1 | 2): string {
   const w = POSTER_BASE_WIDTH * scale;
   const h = POSTER_BASE_HEIGHT * scale;
-  const slug = slugify(poster.name) || poster.layoutId;
+  const asciiName = slugify(poster.name);
+  const slug = asciiName.length >= 4 && !/^\d+$/.test(asciiName) ? asciiName : poster.layoutId;
   return `UNANA-Poster-${poster.code}-${slug}-${w}x${h}.png`;
 }
 

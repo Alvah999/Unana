@@ -42,6 +42,16 @@ interface InspectorPanelProps {
   onAddCustomProduct: (asset: ProductAsset) => void;
 }
 
+const COUNTDOWN_PRESETS = [
+  'ХЯМДРАЛ ЭХЭЛЛЭЭ',
+  '5 ХОНОГ ҮЛДЛЭЭ',
+  '4 ХОНОГ ҮЛДЛЭЭ',
+  '3 ХОНОГ ҮЛДЛЭЭ',
+  '2 ХОНОГ ҮЛДЛЭЭ',
+  '1 ХОНОГ ҮЛДЛЭЭ',
+  'СҮҮЛИЙН ӨДӨР',
+];
+
 const DISCOUNT_PRESETS = [
   '50% ХҮРТЭЛ ХЯМДРАЛ',
   'ИХ ХЯМДРАЛ 50%',
@@ -276,9 +286,67 @@ export function InspectorPanel({
                     text: { ...p.text, headline: e.target.value },
                   }))
                 }
-                placeholder="UNANA KIDSWEAR"
+                placeholder="UNANA"
                 className="w-full rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-sm text-[#F7F1E8] placeholder:text-[#F7F1E8]/25 focus:border-[#B82032] focus:outline-none"
               />
+            </div>
+
+            {/* Countdown Tag */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-semibold tracking-wider text-[#F7F1E8]/65 uppercase">
+                  Countdown / Тоолол
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange((p) => ({
+                      ...p,
+                      text: { ...p.text, showCountdown: !p.text.showCountdown },
+                    }))
+                  }
+                  className="text-[11px] text-[#F7F1E8]/50 hover:text-[#F7F1E8]"
+                >
+                  {poster.text.showCountdown ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              <input
+                type="text"
+                value={poster.text.countdown}
+                onChange={(e) =>
+                  onChange((p) => ({
+                    ...p,
+                    text: { ...p.text, countdown: e.target.value },
+                  }))
+                }
+                placeholder="ХЯМДРАЛ ЭХЭЛЛЭЭ"
+                className="w-full rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-sm font-medium text-[#E8BB4F] placeholder:text-[#F7F1E8]/25 focus:border-[#B82032] focus:outline-none"
+              />
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {COUNTDOWN_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() =>
+                      onChange((p) => ({
+                        ...p,
+                        text: {
+                          ...p.text,
+                          countdown: preset,
+                          showCountdown: true,
+                        },
+                      }))
+                    }
+                    className={`rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                      poster.text.countdown === preset
+                        ? 'border-[#E8BB4F] bg-[#E8BB4F]/20 text-[#E8BB4F]'
+                        : 'border-white/10 bg-white/[0.03] text-[#F7F1E8]/60 hover:border-white/25 hover:text-[#F7F1E8]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Discount Percentage */}
@@ -387,8 +455,8 @@ export function InspectorPanel({
                   {poster.text.showFooter ? 'Hide' : 'Show'}
                 </button>
               </div>
-              <input
-                type="text"
+              <textarea
+                rows={2}
                 value={poster.text.footer}
                 onChange={(e) =>
                   onChange((p) => ({
@@ -396,8 +464,8 @@ export function InspectorPanel({
                     text: { ...p.text, footer: e.target.value },
                   }))
                 }
-                placeholder="SEASONAL SALE · IN-STORE & ONLINE"
-                className="w-full rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs text-[#F7F1E8] placeholder:text-[#F7F1E8]/25 focus:border-[#B82032] focus:outline-none"
+                placeholder={'Зүүн 4 зам, Хархорум плаза, 2 давхар, 201 тоот\nУтас: 8030-0604'}
+                className="w-full resize-none rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs text-[#F7F1E8] placeholder:text-[#F7F1E8]/25 focus:border-[#B82032] focus:outline-none"
               />
             </div>
 

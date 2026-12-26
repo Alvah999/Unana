@@ -358,7 +358,7 @@ function drawCollectionPosterSync(
       ctx.textBaseline = 'top';
       drawTrackedLine(
         ctx,
-        `${panels[i].code} · ${panels[i].caption}`,
+        `${panels[i].code}   ${panels[i].caption}`,
         px + 2,
         py + panelSize + 11,
         'left',
@@ -398,8 +398,8 @@ function drawPhotographicPosterSync(
   if (treatment === 'framed') {
     const pad = Math.max(24, poster.frameWidth);
     const topPad = pad;
-    // Generous bottom gallery mat so the store address & phone sit cleanly on pure mat
-    const bottomPad = pad + 58;
+    // Generous bottom gallery mat so the two-line store address & phone sit cleanly on pure mat
+    const bottomPad = pad + 78;
     const innerW = W - pad * 2;
     const innerH = H - topPad - bottomPad;
 
@@ -604,8 +604,11 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
 
   let cursorY = anchorY;
 
-  // 1. Brand Eyebrow / Headline (keeps UNANA in Latin lettering + Mongolian Cyrillic)
-  if (text.showHeadline && text.headline.trim()) {
+  // 1. Brand Eyebrow + Optional Luxury Countdown Badge (no middle dots)
+  const hasHeadline = text.showHeadline && text.headline.trim().length > 0;
+  const hasCountdown = text.showCountdown && text.countdown.trim().length > 0;
+
+  if (hasHeadline) {
     const headlineSize = Math.round(22 * text.headlineScale);
     const tracking = Math.round(headlineSize * text.letterSpacing);
     ctx.font = `${fonts.kickerWeight} ${headlineSize}px ${fonts.kickerFamily}`;
@@ -614,15 +617,59 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
     const lines = wrapTrackedText(ctx, text.headline.toUpperCase(), maxBlockWidth, tracking);
     for (const line of lines) {
       drawTrackedLine(ctx, line, anchorX, cursorY, text.align, tracking);
-      cursorY += headlineSize * 1.32;
+      cursorY += headlineSize * 1.28;
     }
+    cursorY += hasCountdown ? 6 : 8;
+  }
 
+  if (hasCountdown) {
+    const pillFontSize = Math.round(15 * Math.max(0.85, text.headlineScale));
+    const pillTracking = Math.round(pillFontSize * 0.16);
+    ctx.font = `700 ${pillFontSize}px "Manrope", sans-serif`;
+    const badgeLabel = text.countdown.toUpperCase();
+    const labelW = measureTrackedWidth(ctx, badgeLabel, pillTracking);
+    const padX = 16;
+    const padY = 8;
+    const pillW = labelW + padX * 2;
+    const pillH = pillFontSize + padY * 2;
+
+    let pillX = anchorX;
+    if (text.align === 'center') pillX = anchorX - pillW / 2;
+    else if (text.align === 'right') pillX = anchorX - pillW;
+
+    const darkBg = !isLightColor(poster.backgroundColor);
+    const pillFill = darkBg ? rgba(accentColor, 0.16) : rgba(accentColor, 0.08);
+    const pillStroke = darkBg ? rgba(accentColor, 0.72) : rgba(accentColor, 0.58);
+    const pillTextColor = darkBg ? accentColor : accentColor;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(pillX, cursorY, pillW, pillH, 999);
+    ctx.fillStyle = pillFill;
+    ctx.fill();
+    ctx.strokeStyle = pillStroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = pillTextColor;
+    ctx.textBaseline = 'middle';
+    drawTrackedLine(
+      ctx,
+      badgeLabel,
+      pillX + pillW / 2,
+      cursorY + pillH / 2 + 0.5,
+      'center',
+      pillTracking
+    );
+    ctx.restore();
+
+    cursorY += pillH + 16;
+  } else if (hasHeadline) {
     const ruleW = isRightColumnHero ? 54 : 58;
     let ruleX = anchorX;
     if (text.align === 'center') ruleX = anchorX - ruleW / 2;
     else if (text.align === 'right') ruleX = anchorX - ruleW;
 
-    cursorY += 7;
     ctx.fillStyle = accentColor;
     ctx.fillRect(ruleX, cursorY, ruleW, 2.5);
     cursorY += 16;
@@ -632,12 +679,12 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
   if (text.showDiscount && text.discount.trim()) {
     const baseDiscount =
       poster.layoutId === 'product-collection'
-        ? 48
+        ? 46
         : poster.layoutId === 'product-hero'
-          ? 56
+          ? 54
           : poster.layoutId === 'shopping-day' || poster.layoutId === 'sibling-campaign'
-            ? 56
-            : 54;
+            ? 54
+            : 52;
     const discountSize = Math.round(baseDiscount * text.discountScale);
     const discountTracking = Math.round(discountSize * 0.025);
 
@@ -649,7 +696,7 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       drawTrackedLine(ctx, line, anchorX, cursorY, text.align, discountTracking);
       cursorY += discountSize * 1.1;
     }
-    cursorY += 12;
+    cursorY += 10;
   }
 
   // 3. Subtitle placement
@@ -660,11 +707,11 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
 
   if (text.showSubtitle && text.subtitle.trim()) {
     const subtitleSize = Math.round(
-      (fonts.subtitleItalic ? 26 : 18) * text.subtitleScale
+      (fonts.subtitleItalic ? 24 : 17) * text.subtitleScale
     );
     const subTracking = fonts.subtitleItalic
       ? Math.round(subtitleSize * 0.02)
-      : Math.round(subtitleSize * 0.05);
+      : Math.round(subtitleSize * 0.04);
     const stylePrefix = fonts.subtitleItalic ? 'italic ' : '';
 
     ctx.font = `${stylePrefix}500 ${subtitleSize}px ${fonts.subtitleFamily}`;
@@ -679,12 +726,13 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
           : textColor;
       ctx.fillStyle = rgba(bottomSubColor, 0.92);
 
-      const subY = H - 122;
       const lines = wrapTrackedText(ctx, subtitleDisplay, W - 140, subTracking);
-      let y = subY - (lines.length - 1) * (subtitleSize * 1.25);
+      const lineStep = subtitleSize * 1.32;
+      const totalH = lines.length * lineStep;
+      let y = H - 116 - totalH;
       for (const line of lines) {
         drawTrackedLine(ctx, line, W / 2, y, 'center', subTracking);
-        y += subtitleSize * 1.26;
+        y += lineStep;
       }
     } else {
       ctx.fillStyle = rgba(textColor, 0.92);
@@ -696,10 +744,10 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
     }
   }
 
-  // 4. Footer cleanly anchored along bottom safe margin (or bottom cream gallery mat on framed posters)
+  // 4. Multi-line Footer cleanly anchored along bottom safe margin (matching Poster 01's 2-line rhythm)
   if (text.showFooter && text.footer.trim()) {
     const footerSize = 15;
-    const footerTracking = 1.2;
+    const footerTracking = 1.0;
     ctx.font = `600 ${footerSize}px "Manrope", sans-serif`;
 
     const footerColor =
@@ -711,12 +759,22 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
           ? '#F7F1E8'
           : textColor;
 
-    ctx.fillStyle = rgba(footerColor, 0.88);
-    const footerY =
+    ctx.fillStyle = rgba(footerColor, 0.9);
+    const footerLines = text.footer
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const lineH = 24;
+    const totalFooterH = footerLines.length * lineH;
+    const bottomAnchor =
       poster.backgroundTreatment === 'framed'
-        ? H - Math.max(46, Math.round((poster.frameWidth + 58) * 0.56))
-        : H - 46;
-    drawTrackedLine(ctx, text.footer, W / 2, footerY, 'center', footerTracking);
+        ? H - Math.max(30, Math.round((poster.frameWidth + 78 - totalFooterH) / 2))
+        : H - 24;
+    let fy = bottomAnchor - totalFooterH;
+    for (const line of footerLines) {
+      drawTrackedLine(ctx, line, W / 2, fy, 'center', footerTracking);
+      fy += lineH;
+    }
   }
 
   ctx.restore();

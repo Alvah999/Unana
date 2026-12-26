@@ -15,6 +15,7 @@ import {
   Upload,
 } from 'lucide-react';
 import {
+  BRAND_LOGO_URL,
   BRAND_PALETTE,
   PRODUCT_CATALOG,
   TEXT_COLOR_SWATCHES,
@@ -41,7 +42,12 @@ interface InspectorPanelProps {
   onAddCustomProduct: (asset: ProductAsset) => void;
 }
 
-const DISCOUNT_PRESETS = ['UP TO 50% OFF', '40% OFF', '30% OFF', 'FINAL SALE'];
+const DISCOUNT_PRESETS = [
+  '50% ХҮРТЭЛ ХЯМДРАЛ',
+  'ИХ ХЯМДРАЛ 50%',
+  '40% ХҮРТЭЛ ХЯМДРАЛ',
+  'ӨВЛИЙН ХЯМДРАЛ',
+];
 
 const TYPOGRAPHY_PRESETS: Array<{
   id: TypographyPreset;
@@ -49,8 +55,8 @@ const TYPOGRAPHY_PRESETS: Array<{
   desc: string;
 }> = [
   { id: 'couture', label: 'Couture Serif', desc: 'Playfair + Garamond' },
-  { id: 'editorial', label: 'Modern Editorial', desc: 'Refined Swiss' },
-  { id: 'campaign', label: 'Bold Campaign', desc: 'Syne Display' },
+  { id: 'editorial', label: 'Modern Editorial', desc: 'Playfair + Manrope' },
+  { id: 'campaign', label: 'Bold Campaign', desc: 'Montserrat Display' },
 ];
 
 const BACKGROUND_TREATMENTS: Array<{
@@ -399,19 +405,19 @@ export function InspectorPanel({
               type="button"
               onClick={() => {
                 onSyncCopyToAll();
-                flashNotice('Promotional copy applied across all 10 posters.');
+                flashNotice('Бүх 8 постерт текст амжилттай шинэчлэгдлээ.');
               }}
               className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#F7F1E8]/85 transition-colors hover:border-white/25 hover:bg-white/[0.08]"
             >
               <Copy className="h-3.5 w-3.5" />
-              Apply This Copy to All 10 Posters
+              Apply This Copy to All 8 Posters
             </button>
 
             {/* Brand Logo Upload */}
             <div className="space-y-3 border-t border-white/10 pt-4">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold tracking-wider text-[#F7F1E8]/65 uppercase">
-                  Brand Logo Upload
+                  UNANA Brand Logo
                 </span>
                 {poster.logo.dataUrl && (
                   <button
@@ -438,19 +444,37 @@ export function InspectorPanel({
               />
 
               {!poster.logo.dataUrl ? (
-                <button
-                  type="button"
-                  onClick={() => logoInputRef.current?.click()}
-                  className="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/20 bg-white/[0.02] px-4 py-4 text-center transition-colors hover:border-[#E8BB4F]/60 hover:bg-white/[0.04]"
-                >
-                  <Upload className="h-4 w-4 text-[#E8BB4F]" />
-                  <span className="text-xs font-medium text-[#F7F1E8]/85">
-                    Upload UNANA Brand Logo
-                  </span>
-                  <span className="text-[10px] text-[#F7F1E8]/45">
-                    Transparent PNG or SVG recommended
-                  </span>
-                </button>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange((p) => ({
+                        ...p,
+                        logo: {
+                          ...p.logo,
+                          dataUrl: BRAND_LOGO_URL,
+                          fileName: 'unana-logo.png',
+                        },
+                      }))
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#E8BB4F]/40 bg-[#E8BB4F]/10 px-3 py-2 text-xs font-medium text-[#E8BB4F] hover:bg-[#E8BB4F]/20"
+                  >
+                    Use Original UNANA Logo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    className="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/20 bg-white/[0.02] px-4 py-3.5 text-center transition-colors hover:border-[#E8BB4F]/60 hover:bg-white/[0.04]"
+                  >
+                    <Upload className="h-4 w-4 text-[#E8BB4F]" />
+                    <span className="text-xs font-medium text-[#F7F1E8]/85">
+                      Upload Custom Logo
+                    </span>
+                    <span className="text-[10px] text-[#F7F1E8]/45">
+                      Transparent PNG or SVG recommended
+                    </span>
+                  </button>
+                </div>
               ) : (
                 <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
                   <div className="flex items-center gap-3">
@@ -543,11 +567,11 @@ export function InspectorPanel({
                     type="button"
                     onClick={() => {
                       onSyncLogoToAll();
-                      flashNotice('Brand logo applied across all 10 posters.');
+                      flashNotice('UNANA лого бусад 7 постерт амжилттай тавигдлаа.');
                     }}
                     className="w-full rounded-lg border border-white/12 bg-white/[0.05] py-1.5 text-[11px] font-medium text-[#F7F1E8]/85 hover:bg-white/10"
                   >
-                    Apply Logo to All 10 Posters
+                    Apply Logo to Posters 02–08
                   </button>
                 </div>
               )}

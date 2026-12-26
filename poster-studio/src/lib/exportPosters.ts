@@ -12,7 +12,8 @@ function slugify(input: string): string {
 export function getPosterFileName(poster: PosterConfig, scale: 1 | 2): string {
   const w = POSTER_BASE_WIDTH * scale;
   const h = POSTER_BASE_HEIGHT * scale;
-  return `UNANA-Poster-${poster.code}-${slugify(poster.name)}-${w}x${h}.png`;
+  const slug = slugify(poster.name) || poster.layoutId;
+  return `UNANA-Poster-${poster.code}-${slug}-${w}x${h}.png`;
 }
 
 function triggerBlobDownload(blob: Blob, filename: string): void {
@@ -79,5 +80,5 @@ export async function exportAllPostersZip(
   const w = POSTER_BASE_WIDTH * scale;
   const h = POSTER_BASE_HEIGHT * scale;
   const zipBlob = await zip.generateAsync({ type: 'blob' });
-  triggerBlobDownload(zipBlob, `UNANA-Kidswear-10-Posters-${w}x${h}.zip`);
+  triggerBlobDownload(zipBlob, `UNANA-Kidswear-${total}-Posters-${w}x${h}.zip`);
 }

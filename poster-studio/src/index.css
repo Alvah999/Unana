@@ -6,7 +6,7 @@
   }
 
   body {
-    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #11100f;
     color: #f7f1e8;
   }
@@ -21,7 +21,7 @@
 }
 
 .font-campaign {
-  font-family: "Syne", "DM Sans", sans-serif;
+  font-family: "Montserrat", "Manrope", sans-serif;
 }
 
 /* Custom studio range sliders */

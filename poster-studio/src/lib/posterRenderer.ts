@@ -19,31 +19,34 @@ interface FontSpec {
   kickerWeight: number;
 }
 
+/**
+ * All font families include native Mongolian Cyrillic (Ө/ө, Ү/ү) glyphs.
+ */
 function getFontSpec(preset: TypographyPreset): FontSpec {
   switch (preset) {
     case 'couture':
       return {
-        kickerFamily: '"DM Sans", sans-serif',
+        kickerFamily: '"Manrope", sans-serif',
         displayFamily: '"Playfair Display", Georgia, serif',
         subtitleFamily: '"Cormorant Garamond", Georgia, serif',
         subtitleItalic: true,
         displayWeight: 700,
-        kickerWeight: 500,
+        kickerWeight: 600,
       };
     case 'editorial':
       return {
-        kickerFamily: '"DM Sans", sans-serif',
+        kickerFamily: '"Manrope", sans-serif',
         displayFamily: '"Playfair Display", Georgia, serif',
-        subtitleFamily: '"DM Sans", sans-serif',
+        subtitleFamily: '"Manrope", sans-serif',
         subtitleItalic: false,
-        displayWeight: 600,
+        displayWeight: 700,
         kickerWeight: 600,
       };
     case 'campaign':
       return {
-        kickerFamily: '"DM Sans", sans-serif',
-        displayFamily: '"Syne", "DM Sans", sans-serif',
-        subtitleFamily: '"DM Sans", sans-serif',
+        kickerFamily: '"Manrope", sans-serif',
+        displayFamily: '"Montserrat", "Manrope", sans-serif',
+        subtitleFamily: '"Manrope", sans-serif',
         subtitleItalic: false,
         displayWeight: 800,
         kickerWeight: 600,
@@ -262,73 +265,6 @@ function drawContainedStudioProduct(
   return { x, y, w, h };
 }
 
-function drawArtisticPaintSplashes(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-  const cx = w * 0.5;
-  const cy = h * 0.54;
-
-  const strokes: Array<{
-    angle: number;
-    length: number;
-    width: number;
-    color: string;
-    alpha: number;
-    offset: number;
-  }> = [
-    { angle: -2.45, length: 450, width: 64, color: '#B82032', alpha: 0.92, offset: 95 },
-    { angle: -2.18, length: 390, width: 46, color: '#E8BB4F', alpha: 0.9, offset: 110 },
-    { angle: -1.92, length: 350, width: 52, color: '#244B9B', alpha: 0.9, offset: 120 },
-    { angle: -0.68, length: 440, width: 62, color: '#E8BB4F', alpha: 0.92, offset: 95 },
-    { angle: -0.42, length: 420, width: 56, color: '#B82032', alpha: 0.92, offset: 105 },
-    { angle: -0.95, length: 340, width: 44, color: '#244B9B', alpha: 0.88, offset: 115 },
-    { angle: 2.48, length: 420, width: 60, color: '#244B9B', alpha: 0.92, offset: 95 },
-    { angle: 2.18, length: 400, width: 48, color: '#E8BB4F', alpha: 0.9, offset: 105 },
-    { angle: 2.75, length: 370, width: 46, color: '#B82032', alpha: 0.9, offset: 110 },
-    { angle: 0.52, length: 430, width: 60, color: '#B82032', alpha: 0.92, offset: 95 },
-    { angle: 0.82, length: 400, width: 50, color: '#244B9B', alpha: 0.9, offset: 100 },
-    { angle: 0.28, length: 370, width: 42, color: '#E8BB4F', alpha: 0.92, offset: 115 },
-  ];
-
-  ctx.save();
-  for (const s of strokes) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(s.angle);
-    ctx.fillStyle = rgba(s.color, s.alpha);
-
-    ctx.beginPath();
-    ctx.moveTo(s.offset, -s.width * 0.28);
-    ctx.bezierCurveTo(
-      s.offset + s.length * 0.35,
-      -s.width * 0.72,
-      s.offset + s.length * 0.72,
-      -s.width * 0.42,
-      s.offset + s.length,
-      0
-    );
-    ctx.bezierCurveTo(
-      s.offset + s.length * 0.72,
-      s.width * 0.46,
-      s.offset + s.length * 0.3,
-      s.width * 0.68,
-      s.offset,
-      s.width * 0.26
-    );
-    ctx.closePath();
-    ctx.fill();
-
-    for (let i = 0; i < 6; i++) {
-      const dist = s.offset + s.length * (0.62 + i * 0.09);
-      const spread = (i % 2 === 0 ? 1 : -1) * (14 + i * 9);
-      const radius = Math.max(3, 12 - i * 1.5);
-      ctx.beginPath();
-      ctx.arc(dist, spread, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
 function resolveProductAsset(
   poster: PosterConfig,
   customProducts: ProductAsset[]
@@ -363,7 +299,7 @@ function drawCollectionPosterSync(
   const gridWidth = panelSize * cols + gapX * (cols - 1);
   const startX = Math.round((W - gridWidth) / 2);
   const totalGridHeight = panelSize * rows + gapY * (rows - 1);
-  const startY = Math.round((H - totalGridHeight) / 2 + 28 + (poster.imageOffsetY / 100) * 180);
+  const startY = Math.round((H - totalGridHeight) / 2 + 40 + (poster.imageOffsetY / 100) * 180);
 
   const panels = COLLECTION_PANELS.map((p) => ({ ...p }));
   if (selectedProduct) {
@@ -379,11 +315,11 @@ function drawCollectionPosterSync(
   ctx.strokeStyle = hairlineColor;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(startX, startY - 28);
-  ctx.lineTo(startX + gridWidth, startY - 28);
+  ctx.moveTo(startX, startY - 26);
+  ctx.lineTo(startX + gridWidth, startY - 26);
   ctx.stroke();
 
-  const bottomDividerY = startY + totalGridHeight + (poster.showCollectionCaptions ? 34 : 28);
+  const bottomDividerY = startY + totalGridHeight + (poster.showCollectionCaptions ? 34 : 26);
   ctx.beginPath();
   ctx.moveTo(startX, bottomDividerY);
   ctx.lineTo(startX + gridWidth, bottomDividerY);
@@ -417,10 +353,17 @@ function drawCollectionPosterSync(
 
     if (poster.showCollectionCaptions) {
       ctx.save();
-      ctx.font = '500 13px "DM Sans", sans-serif';
-      ctx.fillStyle = lightBg ? 'rgba(28, 25, 23, 0.68)' : 'rgba(247, 241, 232, 0.78)';
+      ctx.font = '600 13px "Manrope", sans-serif';
+      ctx.fillStyle = lightBg ? 'rgba(28, 25, 23, 0.72)' : 'rgba(247, 241, 232, 0.82)';
       ctx.textBaseline = 'top';
-      drawTrackedLine(ctx, `${panels[i].code}  ${panels[i].caption}`, px + 2, py + panelSize + 11, 'left', 1.6);
+      drawTrackedLine(
+        ctx,
+        `${panels[i].code} · ${panels[i].caption}`,
+        px + 2,
+        py + panelSize + 11,
+        'left',
+        1.2
+      );
       ctx.restore();
     }
   }
@@ -441,49 +384,29 @@ function drawPhotographicPosterSync(
   if (!img) return;
   const usingCustomProduct = Boolean(selectedProduct);
 
-  if (usingCustomProduct) {
-    if (poster.layoutId === 'artistic-product') {
-      drawArtisticPaintSplashes(ctx, W, H);
-      drawContainedStudioProduct(ctx, img, 175, 285, 730, 790, {
-        crop: selectedProduct?.crop,
-        zoom: poster.imageScale,
-        offsetYPercent: poster.imageOffsetY,
-        rounded: 18,
-      });
-      return;
-    }
-    if (poster.layoutId === 'product-hero') {
-      drawContainedStudioProduct(ctx, img, 58, 170, 540, 990, {
-        crop: selectedProduct?.crop,
-        zoom: poster.imageScale,
-        offsetYPercent: poster.imageOffsetY,
-        rounded: 14,
-      });
-      return;
-    }
-    if (poster.layoutId === 'flat-lay') {
-      drawContainedStudioProduct(ctx, img, 130, 270, 820, 810, {
-        crop: selectedProduct?.crop,
-        zoom: poster.imageScale,
-        offsetYPercent: poster.imageOffsetY,
-        rounded: 14,
-      });
-      return;
-    }
+  if (usingCustomProduct && poster.layoutId === 'product-hero') {
+    drawContainedStudioProduct(ctx, img, 58, 170, 540, 990, {
+      crop: selectedProduct?.crop,
+      zoom: poster.imageScale,
+      offsetYPercent: poster.imageOffsetY,
+      rounded: 14,
+    });
+    return;
   }
 
   const treatment = poster.backgroundTreatment;
   if (treatment === 'framed') {
-    const pad = Math.max(20, poster.frameWidth);
+    const pad = Math.max(24, poster.frameWidth);
     const topPad = pad;
-    const bottomPad = pad + 44;
+    // Generous bottom gallery mat so the store address & phone sit cleanly on pure mat
+    const bottomPad = pad + 58;
     const innerW = W - pad * 2;
     const innerH = H - topPad - bottomPad;
 
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.16)';
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 12;
+    ctx.shadowColor = 'rgba(28, 25, 23, 0.14)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 10;
     ctx.fillStyle = poster.backgroundColor;
     ctx.fillRect(pad, topPad, innerW, innerH);
     ctx.restore();
@@ -494,8 +417,18 @@ function drawPhotographicPosterSync(
       offsetYPercent: poster.imageOffsetY,
     });
 
+    // Subtle frosted top veil inside framed winter print so burgundy serif pops crisply over snow
+    if (poster.layoutId === 'winter-campaign' && poster.text.showAllText) {
+      const topGrad = ctx.createLinearGradient(0, topPad, 0, topPad + 280);
+      topGrad.addColorStop(0, 'rgba(247, 241, 232, 0.88)');
+      topGrad.addColorStop(0.62, 'rgba(247, 241, 232, 0.44)');
+      topGrad.addColorStop(1, 'rgba(247, 241, 232, 0)');
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(pad, topPad, innerW, 280);
+    }
+
     const borderStroke = isLightColor(poster.backgroundColor)
-      ? 'rgba(28, 25, 23, 0.12)'
+      ? 'rgba(107, 18, 32, 0.22)'
       : 'rgba(247, 241, 232, 0.25)';
     ctx.strokeStyle = borderStroke;
     ctx.lineWidth = 1.5;
@@ -525,10 +458,10 @@ function drawPhotographicPosterSync(
 
 function drawSubtleLegibilityScrim(ctx: CanvasRenderingContext2D, poster: PosterConfig): void {
   if (!poster.text.showAllText) return;
+  if (poster.backgroundTreatment !== 'natural') return;
+
   const W = POSTER_BASE_WIDTH;
   const H = POSTER_BASE_HEIGHT;
-
-  if (poster.backgroundTreatment !== 'natural') return;
 
   if (poster.layoutId === 'winter-campaign') {
     const topGrad = ctx.createLinearGradient(0, 0, 0, 310);
@@ -545,50 +478,29 @@ function drawSubtleLegibilityScrim(ctx: CanvasRenderingContext2D, poster: Poster
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 150, W, 150);
   } else if (poster.layoutId === 'the-gift') {
-    const topGrad = ctx.createLinearGradient(0, 0, 0, 290);
-    topGrad.addColorStop(0, 'rgba(247, 241, 232, 0.65)');
+    const topGrad = ctx.createLinearGradient(0, 0, 0, 300);
+    topGrad.addColorStop(0, 'rgba(247, 241, 232, 0.68)');
     topGrad.addColorStop(1, 'rgba(247, 241, 232, 0)');
     ctx.fillStyle = topGrad;
-    ctx.fillRect(0, 0, W, 290);
+    ctx.fillRect(0, 0, W, 300);
 
     const botGrad = ctx.createLinearGradient(0, H - 135, 0, H);
     botGrad.addColorStop(0, 'rgba(247, 241, 232, 0)');
-    botGrad.addColorStop(0.6, 'rgba(247, 241, 232, 0.72)');
-    botGrad.addColorStop(1, 'rgba(247, 241, 232, 0.92)');
+    botGrad.addColorStop(0.58, 'rgba(247, 241, 232, 0.78)');
+    botGrad.addColorStop(1, 'rgba(247, 241, 232, 0.95)');
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 135, W, 135);
-  } else if (poster.layoutId === 'artistic-product') {
-    const topGrad = ctx.createLinearGradient(0, 0, 0, 250);
-    topGrad.addColorStop(0, 'rgba(250, 246, 239, 0.96)');
-    topGrad.addColorStop(0.62, 'rgba(250, 246, 239, 0.78)');
-    topGrad.addColorStop(1, 'rgba(250, 246, 239, 0)');
-    ctx.fillStyle = topGrad;
-    ctx.fillRect(0, 0, W, 250);
-
-    const botGrad = ctx.createLinearGradient(0, H - 185, 0, H);
-    botGrad.addColorStop(0, 'rgba(250, 246, 239, 0)');
-    botGrad.addColorStop(0.45, 'rgba(250, 246, 239, 0.82)');
-    botGrad.addColorStop(1, 'rgba(250, 246, 239, 0.96)');
-    ctx.fillStyle = botGrad;
-    ctx.fillRect(0, H - 185, W, 185);
-  } else if (poster.layoutId === 'campaign-50') {
-    const botGrad = ctx.createLinearGradient(0, H - 125, 0, H);
-    botGrad.addColorStop(0, 'rgba(130, 18, 32, 0)');
-    botGrad.addColorStop(0.65, 'rgba(130, 18, 32, 0.65)');
-    botGrad.addColorStop(1, 'rgba(130, 18, 32, 0.88)');
-    ctx.fillStyle = botGrad;
-    ctx.fillRect(0, H - 125, W, 125);
   } else if (poster.layoutId === 'sibling-campaign') {
     const botGrad = ctx.createLinearGradient(0, H - 110, 0, H);
     botGrad.addColorStop(0, 'rgba(24, 52, 118, 0)');
-    botGrad.addColorStop(0.65, 'rgba(24, 52, 118, 0.68)');
-    botGrad.addColorStop(1, 'rgba(24, 52, 118, 0.88)');
+    botGrad.addColorStop(0.65, 'rgba(24, 52, 118, 0.62)');
+    botGrad.addColorStop(1, 'rgba(24, 52, 118, 0.86)');
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 110, W, 110);
   } else if (poster.layoutId === 'shopping-day') {
     const botGrad = ctx.createLinearGradient(0, H - 120, 0, H);
     botGrad.addColorStop(0, 'rgba(130, 18, 32, 0)');
-    botGrad.addColorStop(1, 'rgba(130, 18, 32, 0.35)');
+    botGrad.addColorStop(1, 'rgba(130, 18, 32, 0.42)');
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 120, W, 120);
   }
@@ -604,8 +516,8 @@ function drawBrandLogoSync(
 
   const W = POSTER_BASE_WIDTH;
   const H = POSTER_BASE_HEIGHT;
-  const baseMaxW = 190 * logo.scale;
-  const baseMaxH = 84 * logo.scale;
+  const baseMaxW = 210 * logo.scale;
+  const baseMaxH = 160 * logo.scale;
   const aspect = logoImg.naturalWidth / Math.max(1, logoImg.naturalHeight);
 
   let drawW = baseMaxW;
@@ -615,31 +527,40 @@ function drawBrandLogoSync(
     drawW = drawH * aspect;
   }
 
-  const margin = 56;
+  const isFramed = poster.backgroundTreatment === 'framed';
+  const marginX = isFramed ? Math.max(66, poster.frameWidth + 24) : 56;
+  const marginY = isFramed ? Math.max(64, poster.frameWidth + 22) : 48;
+
   let x = (W - drawW) / 2;
-  let y = margin;
+  let y = marginY;
 
   switch (logo.position) {
     case 'top-left':
-      x = margin;
-      y = margin;
+      x = marginX;
+      y = marginY;
       break;
     case 'top-center':
       x = (W - drawW) / 2;
-      y = margin - 6;
+      y = marginY;
       break;
     case 'top-right':
-      x = W - margin - drawW;
-      y = margin;
+      x = W - marginX - drawW;
+      y = marginY;
       break;
     case 'bottom-center':
       x = (W - drawW) / 2;
-      y = H - margin - drawH - 32;
+      y = H - marginY - drawH - 36;
       break;
   }
 
   ctx.save();
   ctx.globalAlpha = logo.opacity;
+  // Subtle refined studio shadow so the authentic splash logo integrates cleanly on crimson/cobalt & light backdrops
+  ctx.shadowColor = isLightColor(poster.backgroundColor)
+    ? 'rgba(28, 25, 23, 0.12)'
+    : 'rgba(0, 0, 0, 0.28)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(logoImg, x, y, drawW, drawH);
@@ -647,7 +568,7 @@ function drawBrandLogoSync(
 }
 
 function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterConfig): void {
-  const { text } = poster;
+  const { text, logo } = poster;
   if (!text.showAllText) return;
 
   const W = POSTER_BASE_WIDTH;
@@ -659,11 +580,21 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
   const anchorX = (text.offsetX / 100) * W;
   const anchorY = (text.offsetY / 100) * H;
 
-  const maxBlockWidth = isRightColumnHero
-    ? Math.max(260, W - anchorX - 64)
-    : text.align === 'center'
-      ? Math.min(920, W - 120)
-      : Math.max(360, W - Math.max(anchorX, 72) - 72);
+  const hasTopLeftLogo = Boolean(logo.dataUrl) && logo.position === 'top-left' && text.offsetY < 26;
+  const hasTopRightLogo = Boolean(logo.dataUrl) && logo.position === 'top-right' && text.offsetY < 26;
+
+  let maxBlockWidth: number;
+  if (isRightColumnHero) {
+    maxBlockWidth = Math.max(260, W - anchorX - 60);
+  } else if (text.align === 'center') {
+    maxBlockWidth = Math.min(920, W - 120);
+  } else if (text.align === 'right') {
+    const leftClearance = hasTopLeftLogo ? 290 : 72;
+    maxBlockWidth = Math.max(360, Math.min(680, anchorX - leftClearance));
+  } else {
+    const rightClearance = hasTopRightLogo ? 290 : 72;
+    maxBlockWidth = Math.max(360, Math.min(680, W - anchorX - rightClearance));
+  }
 
   const textColor = text.textColor;
   const accentColor = text.accentColor;
@@ -673,9 +604,9 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
 
   let cursorY = anchorY;
 
-  // 1. Promotional Headline
+  // 1. Brand Eyebrow / Headline (keeps UNANA in Latin lettering + Mongolian Cyrillic)
   if (text.showHeadline && text.headline.trim()) {
-    const headlineSize = Math.round(25 * text.headlineScale);
+    const headlineSize = Math.round(22 * text.headlineScale);
     const tracking = Math.round(headlineSize * text.letterSpacing);
     ctx.font = `${fonts.kickerWeight} ${headlineSize}px ${fonts.kickerFamily}`;
     ctx.fillStyle = textColor;
@@ -686,29 +617,29 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       cursorY += headlineSize * 1.32;
     }
 
-    const ruleW = isRightColumnHero ? 56 : 58;
+    const ruleW = isRightColumnHero ? 54 : 58;
     let ruleX = anchorX;
     if (text.align === 'center') ruleX = anchorX - ruleW / 2;
     else if (text.align === 'right') ruleX = anchorX - ruleW;
 
-    cursorY += 6;
+    cursorY += 7;
     ctx.fillStyle = accentColor;
     ctx.fillRect(ruleX, cursorY, ruleW, 2.5);
     cursorY += 16;
   }
 
-  // 2. Discount Callout
+  // 2. Primary Discount / Sale Callout
   if (text.showDiscount && text.discount.trim()) {
     const baseDiscount =
       poster.layoutId === 'product-collection'
-        ? 52
+        ? 48
         : poster.layoutId === 'product-hero'
-          ? 62
+          ? 56
           : poster.layoutId === 'shopping-day' || poster.layoutId === 'sibling-campaign'
-            ? 64
-            : 60;
+            ? 56
+            : 54;
     const discountSize = Math.round(baseDiscount * text.discountScale);
-    const discountTracking = Math.round(discountSize * 0.03);
+    const discountTracking = Math.round(discountSize * 0.025);
 
     ctx.font = `${fonts.displayWeight} ${discountSize}px ${fonts.displayFamily}`;
     ctx.fillStyle = textColor;
@@ -716,34 +647,28 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
     const lines = wrapTrackedText(ctx, text.discount.toUpperCase(), maxBlockWidth, discountTracking);
     for (const line of lines) {
       drawTrackedLine(ctx, line, anchorX, cursorY, text.align, discountTracking);
-      cursorY += discountSize * 1.06;
+      cursorY += discountSize * 1.1;
     }
-    cursorY += 10;
+    cursorY += 12;
   }
 
-  // 3. Subtitle placement:
-  // Only place subtitle at the bottom on clean studio product spreads (05, 07, 10)
-  // where the bottom surface is open studio paper — NEVER over 3D props or full-body figures.
+  // 3. Subtitle placement
   const placeSubtitleAtBottom =
     !isRightColumnHero &&
     text.offsetY < 45 &&
-    (poster.layoutId === 'product-collection' ||
-      poster.layoutId === 'flat-lay' ||
-      poster.layoutId === 'artistic-product');
+    poster.layoutId === 'product-collection';
 
   if (text.showSubtitle && text.subtitle.trim()) {
     const subtitleSize = Math.round(
-      (fonts.subtitleItalic ? 25 : 17) * text.subtitleScale
+      (fonts.subtitleItalic ? 26 : 18) * text.subtitleScale
     );
     const subTracking = fonts.subtitleItalic
-      ? Math.round(subtitleSize * 0.035)
-      : Math.round(subtitleSize * 0.14);
+      ? Math.round(subtitleSize * 0.02)
+      : Math.round(subtitleSize * 0.05);
     const stylePrefix = fonts.subtitleItalic ? 'italic ' : '';
 
     ctx.font = `${stylePrefix}500 ${subtitleSize}px ${fonts.subtitleFamily}`;
-    const subtitleDisplay = fonts.subtitleItalic
-      ? text.subtitle
-      : text.subtitle.toUpperCase();
+    const subtitleDisplay = text.subtitle;
 
     if (placeSubtitleAtBottom) {
       const bottomSubColor =
@@ -754,46 +679,44 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
           : textColor;
       ctx.fillStyle = rgba(bottomSubColor, 0.92);
 
-      const subY =
-        poster.layoutId === 'product-collection'
-          ? H - 140
-          : poster.backgroundTreatment === 'framed'
-            ? H - 116
-            : H - 122;
-      const lines = wrapTrackedText(ctx, subtitleDisplay, W - 160, subTracking);
+      const subY = H - 122;
+      const lines = wrapTrackedText(ctx, subtitleDisplay, W - 140, subTracking);
       let y = subY - (lines.length - 1) * (subtitleSize * 1.25);
       for (const line of lines) {
         drawTrackedLine(ctx, line, W / 2, y, 'center', subTracking);
         y += subtitleSize * 1.26;
       }
     } else {
-      ctx.fillStyle = rgba(textColor, 0.9);
+      ctx.fillStyle = rgba(textColor, 0.92);
       const lines = wrapTrackedText(ctx, subtitleDisplay, maxBlockWidth, subTracking);
       for (const line of lines) {
         drawTrackedLine(ctx, line, anchorX, cursorY, text.align, subTracking);
-        cursorY += subtitleSize * 1.28;
+        cursorY += subtitleSize * 1.3;
       }
     }
   }
 
-  // 4. Footer cleanly anchored along bottom safe margin
+  // 4. Footer cleanly anchored along bottom safe margin (or bottom cream gallery mat on framed posters)
   if (text.showFooter && text.footer.trim()) {
-    const footerSize = 13;
-    const footerTracking = 3.0;
-    ctx.font = `500 ${footerSize}px "DM Sans", sans-serif`;
+    const footerSize = 15;
+    const footerTracking = 1.2;
+    ctx.font = `600 ${footerSize}px "Manrope", sans-serif`;
 
     const footerColor =
-      poster.layoutId === 'winter-campaign' && poster.backgroundTreatment === 'natural'
-        ? '#F7F1E8'
-        : poster.backgroundTreatment === 'framed'
-          ? isLightColor(poster.backgroundColor)
-            ? '#1C1917'
-            : '#F7F1E8'
+      poster.backgroundTreatment === 'framed'
+        ? isLightColor(poster.backgroundColor)
+          ? '#1C1917'
+          : '#F7F1E8'
+        : poster.layoutId === 'winter-campaign'
+          ? '#F7F1E8'
           : textColor;
 
-    ctx.fillStyle = rgba(footerColor, 0.86);
-    const footerY = H - 44;
-    drawTrackedLine(ctx, text.footer.toUpperCase(), W / 2, footerY, 'center', footerTracking);
+    ctx.fillStyle = rgba(footerColor, 0.88);
+    const footerY =
+      poster.backgroundTreatment === 'framed'
+        ? H - Math.max(46, Math.round((poster.frameWidth + 58) * 0.56))
+        : H - 46;
+    drawTrackedLine(ctx, text.footer, W / 2, footerY, 'center', footerTracking);
   }
 
   ctx.restore();
@@ -842,7 +765,6 @@ export async function renderPosterToCanvas(
 
   const selectedProduct = resolveProductAsset(poster, customProducts);
 
-  // Preload every image required for this poster BEFORE touching the canvas context
   const logoPromise = poster.logo.dataUrl
     ? loadImage(poster.logo.dataUrl).catch(() => null)
     : Promise.resolve<HTMLImageElement | null>(null);
@@ -864,7 +786,6 @@ export async function renderPosterToCanvas(
 
   const logoImg = await logoPromise;
 
-  // Synchronous atomic draw with absolute transform matrix
   const targetW = Math.round(POSTER_BASE_WIDTH * options.scale);
   const targetH = Math.round(POSTER_BASE_HEIGHT * options.scale);
 

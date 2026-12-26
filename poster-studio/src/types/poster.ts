@@ -15,6 +15,7 @@ export type TextAlignment = 'left' | 'center' | 'right';
 export type LogoPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-center';
 
 export type PosterLayoutId =
+  | 'approved-original'
   | 'campaign-50'
   | 'number-3'
   | 'shopping-day'

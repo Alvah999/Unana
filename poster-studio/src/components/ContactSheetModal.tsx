@@ -43,7 +43,7 @@ export function ContactSheetModal({
                 UNANA Kidswear · Campaign Contact Sheet
               </p>
               <h2 className="font-editorial text-xl font-semibold text-[#F7F1E8]">
-                All 10 Advertising Posters ({1080 * exportScale} × {1350 * exportScale} px)
+                All 8 Advertising Posters ({1080 * exportScale} × {1350 * exportScale} px)
               </h2>
             </div>
 
@@ -55,7 +55,7 @@ export function ContactSheetModal({
                 className="flex items-center gap-2 rounded-lg bg-[#B82032] px-4 py-2 text-xs font-semibold text-[#F7F1E8] transition-colors hover:bg-[#cf263b] disabled:opacity-50"
               >
                 <FolderDown className="h-4 w-4" />
-                Download All 10 (ZIP)
+                Download All 8 (ZIP)
               </button>
               <button
                 type="button"
@@ -69,7 +69,7 @@ export function ContactSheetModal({
           </div>
 
           <div className="studio-scroll flex-1 overflow-y-auto p-6">
-            <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {posters.map((poster) => {
                 const isActive = poster.id === activeId;
                 return (

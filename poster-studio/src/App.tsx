@@ -17,13 +17,13 @@ import { ContactSheetModal } from './components/ContactSheetModal';
 import { InspectorPanel } from './components/InspectorPanel';
 import { PosterCanvas } from './components/PosterCanvas';
 import { createDefaultPosters } from './data/posters';
-import { COLLECTION_PANELS, PRODUCT_CATALOG } from './data/products';
+import { BRAND_LOGO_URL, COLLECTION_PANELS, PRODUCT_CATALOG } from './data/products';
 import { exportAllPostersZip, exportSinglePosterPng } from './lib/exportPosters';
 import { preloadImages } from './lib/imageCache';
 import { POSTER_BASE_HEIGHT, POSTER_BASE_WIDTH } from './lib/posterRenderer';
 import type { PosterConfig, ProductAsset } from './types/poster';
 
-const STORAGE_KEY = 'unana-poster-studio-v3';
+const STORAGE_KEY = 'unana-poster-studio-mn-8-v3';
 
 function loadSavedPosters(): PosterConfig[] {
   const defaults = createDefaultPosters();
@@ -64,9 +64,10 @@ export function App() {
   );
   const activePoster = posters[activeIndex] ?? posters[0];
 
-  // Preload all campaign photography & original product shots on mount
+  // Preload all campaign photography, real UNANA logo & original product shots on mount
   useEffect(() => {
     const urls = [
+      BRAND_LOGO_URL,
       ...posters.map((p) => p.defaultArtworkUrl),
       ...PRODUCT_CATALOG.map((p) => p.url),
       ...COLLECTION_PANELS.map((p) => p.url),
@@ -136,10 +137,9 @@ export function App() {
   const syncLogoToAll = useCallback(() => {
     const logoCopy = { ...activePoster.logo };
     setPosters((prev) =>
-      prev.map((p) => ({
-        ...p,
-        logo: { ...logoCopy },
-      }))
+      prev.map((p) =>
+        p.layoutId === 'approved-original' ? p : { ...p, logo: { ...logoCopy } }
+      )
     );
   }, [activePoster.logo]);
 
@@ -217,7 +217,7 @@ export function App() {
               {activePoster.code}
             </span>
             <span className="mx-1.5 text-xs text-[#F7F1E8]/30">/</span>
-            <span className="font-mono text-xs text-[#F7F1E8]/55">10</span>
+            <span className="font-mono text-xs text-[#F7F1E8]/55">08</span>
             <span className="ml-2 hidden text-xs font-medium text-[#F7F1E8]/90 md:inline">
               {activePoster.name}
             </span>
@@ -241,7 +241,7 @@ export function App() {
             className="flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#F7F1E8]/85 transition-colors hover:border-white/25 hover:bg-white/[0.09]"
           >
             <Grid2x2 className="h-3.5 w-3.5 text-[#E8BB4F]" />
-            <span className="hidden sm:inline">All 10 View</span>
+            <span className="hidden sm:inline">All 8 View</span>
           </button>
 
           {/* Export Resolution Toggle */}
@@ -302,7 +302,7 @@ export function App() {
             <span>
               {batchProgress
                 ? `Exporting ${batchProgress.current}/${batchProgress.total}`
-                : 'Download All 10'}
+                : 'Download All 8'}
             </span>
           </button>
         </div>

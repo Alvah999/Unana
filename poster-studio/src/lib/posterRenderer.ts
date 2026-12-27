@@ -299,7 +299,7 @@ function drawCollectionPosterSync(
   const gridWidth = panelSize * cols + gapX * (cols - 1);
   const startX = Math.round((W - gridWidth) / 2);
   const totalGridHeight = panelSize * rows + gapY * (rows - 1);
-  const startY = Math.round((H - totalGridHeight) / 2 + 40 + (poster.imageOffsetY / 100) * 180);
+  const startY = Math.round((H - totalGridHeight) / 2 + 64 + (poster.imageOffsetY / 100) * 180);
 
   const panels = COLLECTION_PANELS.map((p) => ({ ...p }));
   if (selectedProduct) {
@@ -417,14 +417,14 @@ function drawPhotographicPosterSync(
       offsetYPercent: poster.imageOffsetY,
     });
 
-    // Subtle frosted top veil inside framed winter print so burgundy serif pops crisply over snow
+    // Subtle frosted top veil inside framed winter print so large burgundy serif pops crisply above the girl's hair
     if (poster.layoutId === 'winter-campaign' && poster.text.showAllText) {
-      const topGrad = ctx.createLinearGradient(0, topPad, 0, topPad + 280);
-      topGrad.addColorStop(0, 'rgba(247, 241, 232, 0.88)');
-      topGrad.addColorStop(0.62, 'rgba(247, 241, 232, 0.44)');
+      const topGrad = ctx.createLinearGradient(0, topPad, 0, topPad + 305);
+      topGrad.addColorStop(0, 'rgba(247, 241, 232, 0.90)');
+      topGrad.addColorStop(0.62, 'rgba(247, 241, 232, 0.48)');
       topGrad.addColorStop(1, 'rgba(247, 241, 232, 0)');
       ctx.fillStyle = topGrad;
-      ctx.fillRect(pad, topPad, innerW, 280);
+      ctx.fillRect(pad, topPad, innerW, 305);
     }
 
     const borderStroke = isLightColor(poster.backgroundColor)
@@ -585,15 +585,15 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
 
   let maxBlockWidth: number;
   if (isRightColumnHero) {
-    maxBlockWidth = Math.max(260, W - anchorX - 60);
+    maxBlockWidth = Math.max(260, W - anchorX - 48);
   } else if (text.align === 'center') {
-    maxBlockWidth = Math.min(920, W - 120);
+    maxBlockWidth = Math.min(940, W - 110);
   } else if (text.align === 'right') {
-    const leftClearance = hasTopLeftLogo ? 290 : 72;
-    maxBlockWidth = Math.max(360, Math.min(680, anchorX - leftClearance));
+    const leftClearance = hasTopLeftLogo ? 270 : 64;
+    maxBlockWidth = Math.max(380, Math.min(735, anchorX - leftClearance));
   } else {
-    const rightClearance = hasTopRightLogo ? 290 : 72;
-    maxBlockWidth = Math.max(360, Math.min(680, W - anchorX - rightClearance));
+    const rightClearance = hasTopRightLogo ? 270 : 64;
+    maxBlockWidth = Math.max(380, Math.min(735, W - anchorX - rightClearance));
   }
 
   const textColor = text.textColor;
@@ -604,32 +604,32 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
 
   let cursorY = anchorY;
 
-  // 1. Brand Eyebrow + Optional Luxury Countdown Badge (no middle dots)
+  // 1. Discreet Brand Eyebrow + High-Impact Solid Countdown Badge
   const hasHeadline = text.showHeadline && text.headline.trim().length > 0;
   const hasCountdown = text.showCountdown && text.countdown.trim().length > 0;
 
   if (hasHeadline) {
-    const headlineSize = Math.round(22 * text.headlineScale);
+    const headlineSize = Math.round(19 * text.headlineScale);
     const tracking = Math.round(headlineSize * text.letterSpacing);
     ctx.font = `${fonts.kickerWeight} ${headlineSize}px ${fonts.kickerFamily}`;
-    ctx.fillStyle = textColor;
+    ctx.fillStyle = rgba(textColor, 0.85);
 
     const lines = wrapTrackedText(ctx, text.headline.toUpperCase(), maxBlockWidth, tracking);
     for (const line of lines) {
       drawTrackedLine(ctx, line, anchorX, cursorY, text.align, tracking);
-      cursorY += headlineSize * 1.28;
+      cursorY += headlineSize * 1.24;
     }
-    cursorY += hasCountdown ? 6 : 8;
+    cursorY += hasCountdown ? 8 : 10;
   }
 
   if (hasCountdown) {
-    const pillFontSize = Math.round(15 * Math.max(0.85, text.headlineScale));
-    const pillTracking = Math.round(pillFontSize * 0.16);
-    ctx.font = `700 ${pillFontSize}px "Manrope", sans-serif`;
+    const pillFontSize = Math.round(27 * Math.max(0.84, text.headlineScale));
+    const pillTracking = Math.round(pillFontSize * 0.11);
+    ctx.font = `800 ${pillFontSize}px "Montserrat", "Manrope", sans-serif`;
     const badgeLabel = text.countdown.toUpperCase();
     const labelW = measureTrackedWidth(ctx, badgeLabel, pillTracking);
-    const padX = 16;
-    const padY = 8;
+    const padX = Math.round(pillFontSize * 0.92);
+    const padY = Math.round(pillFontSize * 0.44);
     const pillW = labelW + padX * 2;
     const pillH = pillFontSize + padY * 2;
 
@@ -638,32 +638,33 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
     else if (text.align === 'right') pillX = anchorX - pillW;
 
     const darkBg = !isLightColor(poster.backgroundColor);
-    const pillFill = darkBg ? rgba(accentColor, 0.16) : rgba(accentColor, 0.08);
-    const pillStroke = darkBg ? rgba(accentColor, 0.72) : rgba(accentColor, 0.58);
-    const pillTextColor = darkBg ? accentColor : accentColor;
+    const pillFill = accentColor;
+    const pillTextColor = isLightColor(accentColor) ? '#1B1416' : '#FFFDF9';
 
     ctx.save();
+    ctx.shadowColor = darkBg ? 'rgba(0, 0, 0, 0.28)' : rgba(accentColor, 0.26);
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
     ctx.beginPath();
     ctx.roundRect(pillX, cursorY, pillW, pillH, 999);
     ctx.fillStyle = pillFill;
     ctx.fill();
-    ctx.strokeStyle = pillStroke;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    ctx.restore();
 
+    ctx.save();
     ctx.fillStyle = pillTextColor;
     ctx.textBaseline = 'middle';
     drawTrackedLine(
       ctx,
       badgeLabel,
       pillX + pillW / 2,
-      cursorY + pillH / 2 + 0.5,
+      cursorY + pillH / 2 + 1,
       'center',
       pillTracking
     );
     ctx.restore();
 
-    cursorY += pillH + 16;
+    cursorY += pillH + 18;
   } else if (hasHeadline) {
     const ruleW = isRightColumnHero ? 54 : 58;
     let ruleX = anchorX;
@@ -675,28 +676,44 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
     cursorY += 16;
   }
 
-  // 2. Primary Discount / Sale Callout
+  // 2. Monumental Primary Discount / 50% Sale Callout
   if (text.showDiscount && text.discount.trim()) {
     const baseDiscount =
       poster.layoutId === 'product-collection'
-        ? 46
+        ? 76
         : poster.layoutId === 'product-hero'
-          ? 54
-          : poster.layoutId === 'shopping-day' || poster.layoutId === 'sibling-campaign'
-            ? 54
-            : 52;
+          ? 64
+          : poster.layoutId === 'shopping-day'
+            ? 80
+            : poster.layoutId === 'sibling-campaign'
+              ? 72
+              : 80;
     const discountSize = Math.round(baseDiscount * text.discountScale);
-    const discountTracking = Math.round(discountSize * 0.025);
+    const discountTracking = Math.round(discountSize * 0.018);
 
-    ctx.font = `${fonts.displayWeight} ${discountSize}px ${fonts.displayFamily}`;
-    ctx.fillStyle = textColor;
+    const rawLines = text.discount
+      .toUpperCase()
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
 
-    const lines = wrapTrackedText(ctx, text.discount.toUpperCase(), maxBlockWidth, discountTracking);
-    for (const line of lines) {
-      drawTrackedLine(ctx, line, anchorX, cursorY, text.align, discountTracking);
-      cursorY += discountSize * 1.1;
+    for (const rawLine of rawLines) {
+      const isHeroPercent = /^-?\d+%$/.test(rawLine);
+      const lineSize = isHeroPercent ? Math.round(discountSize * 1.72) : discountSize;
+      const lineTracking = isHeroPercent
+        ? Math.round(lineSize * -0.01)
+        : discountTracking;
+
+      ctx.font = `${fonts.displayWeight} ${lineSize}px ${fonts.displayFamily}`;
+      ctx.fillStyle = isHeroPercent && isLightColor(poster.backgroundColor) ? accentColor : textColor;
+
+      const wrapped = wrapTrackedText(ctx, rawLine, maxBlockWidth, lineTracking);
+      for (const line of wrapped) {
+        drawTrackedLine(ctx, line, anchorX, cursorY, text.align, lineTracking);
+        cursorY += lineSize * (isHeroPercent ? 0.96 : 1.05);
+      }
     }
-    cursorY += 10;
+    cursorY += 12;
   }
 
   // 3. Subtitle placement

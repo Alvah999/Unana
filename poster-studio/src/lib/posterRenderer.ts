@@ -1017,7 +1017,8 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
         ctx.font = `${fonts.displayWeight} ${lineSize}px ${fonts.displayFamily}`;
         if (
           poster.layoutId === 'joy-cotton-cloud-sky' ||
-          poster.layoutId === 'wh-gates-open'
+          poster.layoutId === 'wh-gates-open' ||
+          poster.layoutId === 'wh-cart-sprint'
         ) {
           ctx.shadowColor = 'rgba(22, 68, 152, 0.38)';
           ctx.shadowBlur = 32;
@@ -1037,7 +1038,6 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
           ctx.shadowOffsetY = 14;
           ctx.fillStyle = '#FFFFFF';
         } else if (
-          poster.layoutId === 'wh-cart-sprint' ||
           poster.layoutId === 'wh-editorial-photo-rush' ||
           poster.layoutId === 'wh-isometric-rush'
         ) {

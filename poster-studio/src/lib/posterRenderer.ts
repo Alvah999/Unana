@@ -274,6 +274,117 @@ function resolveProductAsset(
   return all.find((p) => p.id === poster.selectedProductId) ?? null;
 }
 
+function drawKineticCrimsonPosterSync(ctx: CanvasRenderingContext2D, poster: PosterConfig): void {
+  const W = POSTER_BASE_WIDTH;
+  const H = POSTER_BASE_HEIGHT;
+
+  // Deep dramatic crimson studio radial backdrop
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.48, 80, W * 0.5, H * 0.5, 920);
+  bg.addColorStop(0, '#DC2038');
+  bg.addColorStop(0.58, poster.backgroundColor || '#B8182C');
+  bg.addColorStop(1, '#760B19');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle architectural grid lines
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 248, 238, 0.08)';
+  ctx.lineWidth = 1.5;
+  for (const x of [108, 540, 972]) {
+    ctx.beginPath();
+    ctx.moveTo(x, 36);
+    ctx.lineTo(x, H - 36);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255, 248, 238, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(36, 36, W - 72, H - 72);
+
+  // Kinetic echoing outline "50%" waves behind center hero
+  ctx.font = '800 320px "Montserrat", "Manrope", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const echoOffsets = [-350, -180, 180, 350];
+  for (const dy of echoOffsets) {
+    const dist = Math.abs(dy);
+    ctx.strokeStyle =
+      dist < 220 ? 'rgba(255, 248, 238, 0.22)' : 'rgba(255, 248, 238, 0.11)';
+    ctx.lineWidth = dist < 220 ? 3 : 2;
+    ctx.strokeText('50%', W / 2, H * 0.5 + dy);
+  }
+
+  // Crisp golden geometric corner accents
+  ctx.fillStyle = '#F5C533';
+  const drawSpark = (cx: number, cy: number, r: number) => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+    ctx.quadraticCurveTo(cx, cy, cx - r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+    ctx.fill();
+  };
+  drawSpark(140, 330, 26);
+  drawSpark(940, 1020, 32);
+  drawSpark(920, 260, 16);
+  drawSpark(165, 1060, 18);
+  ctx.restore();
+}
+
+function drawCobaltPopPosterSync(ctx: CanvasRenderingContext2D, poster: PosterConfig): void {
+  const W = POSTER_BASE_WIDTH;
+  const H = POSTER_BASE_HEIGHT;
+  const splitY = Math.round(H * 0.65);
+
+  // Upper 65%: Electric UNANA cobalt blue with soft radial studio glow
+  const upperBg = ctx.createRadialGradient(W * 0.5, splitY * 0.52, 60, W * 0.5, splitY * 0.52, 740);
+  upperBg.addColorStop(0, '#2856BD');
+  upperBg.addColorStop(0.65, poster.backgroundColor || '#1D449B');
+  upperBg.addColorStop(1, '#112A6B');
+  ctx.fillStyle = upperBg;
+  ctx.fillRect(0, 0, W, splitY);
+
+  // Lower 35%: Bold vibrant sunshine yellow pop block
+  const lowerBg = ctx.createLinearGradient(0, splitY, 0, H);
+  lowerBg.addColorStop(0, '#FAD03C');
+  lowerBg.addColorStop(1, '#EBB522');
+  ctx.fillStyle = lowerBg;
+  ctx.fillRect(0, splitY, W, H - splitY);
+
+  // Crisp Bauhaus geometric accents
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 253, 248, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(W / 2, splitY * 0.58, 390, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(W / 2, splitY * 0.58, 490, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Accent crimson geometric spheres echoing UNANA palette
+  ctx.fillStyle = '#E0243C';
+  ctx.beginPath();
+  ctx.arc(138, 250, 36, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#FAD03C';
+  ctx.beginPath();
+  ctx.arc(955, 310, 24, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp horizon stripe between cobalt & yellow
+  ctx.fillStyle = '#FFFDF8';
+  ctx.fillRect(0, splitY - 5, W, 10);
+
+  // Outer gallery inset border
+  ctx.strokeStyle = 'rgba(17, 42, 107, 0.18)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(34, 34, W - 68, H - 68);
+  ctx.restore();
+}
+
 function drawCollectionPosterSync(
   ctx: CanvasRenderingContext2D,
   poster: PosterConfig,
@@ -528,8 +639,13 @@ function drawBrandLogoSync(
   }
 
   const isFramed = poster.backgroundTreatment === 'framed';
-  const marginX = isFramed ? Math.max(66, poster.frameWidth + 24) : 56;
-  const marginY = isFramed ? Math.max(64, poster.frameWidth + 22) : 48;
+  const marginX = isFramed ? Math.max(66, poster.frameWidth + 24) : 58;
+  const marginY =
+    poster.layoutId === 'minimal-paint-splash'
+      ? 280
+      : isFramed
+        ? Math.max(64, poster.frameWidth + 22)
+        : 52;
 
   let x = (W - drawW) / 2;
   let y = marginY;
@@ -678,18 +794,41 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
 
   // 2. Monumental Primary Discount / 50% Sale Callout
   if (text.showDiscount && text.discount.trim()) {
+    const isMinimalHero =
+      poster.layoutId === 'minimal-kinetic-crimson' ||
+      poster.layoutId === 'minimal-cobalt-pop' ||
+      poster.layoutId === 'minimal-paint-splash' ||
+      poster.layoutId === 'minimal-silk-ribbon';
+    const isMinimalSculpture =
+      poster.layoutId === 'minimal-cobalt-3d' ||
+      poster.layoutId === 'minimal-crimson-foil' ||
+      poster.layoutId === 'minimal-gold-obsidian' ||
+      poster.layoutId === 'minimal-cloud-3d';
+
     const baseDiscount =
-      poster.layoutId === 'product-collection'
-        ? 76
-        : poster.layoutId === 'product-hero'
-          ? 64
-          : poster.layoutId === 'shopping-day'
+      poster.layoutId === 'minimal-kinetic-crimson'
+        ? 92
+        : poster.layoutId === 'minimal-cobalt-pop'
+          ? 96
+          : poster.layoutId === 'minimal-paint-splash'
             ? 80
-            : poster.layoutId === 'sibling-campaign'
-              ? 72
-              : 80;
+            : poster.layoutId === 'minimal-silk-ribbon'
+              ? 88
+              : isMinimalSculpture
+                ? 88
+                : poster.layoutId === 'product-collection'
+                  ? 76
+                  : poster.layoutId === 'product-hero'
+                    ? 64
+                    : poster.layoutId === 'shopping-day'
+                      ? 80
+                      : poster.layoutId === 'sibling-campaign'
+                        ? 72
+                        : 80;
     const discountSize = Math.round(baseDiscount * text.discountScale);
-    const discountTracking = Math.round(discountSize * 0.018);
+    const discountTracking = Math.round(
+      discountSize * (isMinimalSculpture ? 0.08 : 0.022)
+    );
 
     const rawLines = text.discount
       .toUpperCase()
@@ -697,21 +836,130 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       .map((l) => l.trim())
       .filter(Boolean);
 
-    for (const rawLine of rawLines) {
+    const useSalePillOnWord =
+      poster.layoutId === 'minimal-kinetic-crimson' ||
+      poster.layoutId === 'minimal-paint-splash' ||
+      poster.layoutId === 'minimal-cloud-3d';
+
+    for (let li = 0; li < rawLines.length; li++) {
+      const rawLine = rawLines[li];
       const isHeroPercent = /^-?\d+%$/.test(rawLine);
-      const lineSize = isHeroPercent ? Math.round(discountSize * 1.72) : discountSize;
-      const lineTracking = isHeroPercent
-        ? Math.round(lineSize * -0.01)
-        : discountTracking;
 
-      ctx.font = `${fonts.displayWeight} ${lineSize}px ${fonts.displayFamily}`;
-      ctx.fillStyle = isHeroPercent && isLightColor(poster.backgroundColor) ? accentColor : textColor;
+      if (isHeroPercent) {
+        const heroMultiplier =
+          poster.layoutId === 'minimal-kinetic-crimson'
+            ? 3.35
+            : poster.layoutId === 'minimal-cobalt-pop'
+              ? 3.5
+              : poster.layoutId === 'minimal-paint-splash'
+                ? 2.85
+                : poster.layoutId === 'minimal-silk-ribbon'
+                  ? 2.55
+                  : 1.72;
+        const lineSize = Math.round(discountSize * heroMultiplier);
+        const lineTracking = Math.round(lineSize * -0.02);
 
-      const wrapped = wrapTrackedText(ctx, rawLine, maxBlockWidth, lineTracking);
-      for (const line of wrapped) {
-        drawTrackedLine(ctx, line, anchorX, cursorY, text.align, lineTracking);
-        cursorY += lineSize * (isHeroPercent ? 0.96 : 1.05);
+        ctx.save();
+        ctx.font = `${fonts.displayWeight} ${lineSize}px ${fonts.displayFamily}`;
+        if (poster.layoutId === 'minimal-cobalt-pop') {
+          ctx.shadowColor = '#0E235C';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetX = 10;
+          ctx.shadowOffsetY = 12;
+          ctx.fillStyle = '#FFFDF8';
+        } else if (poster.layoutId === 'minimal-kinetic-crimson') {
+          ctx.shadowColor = 'rgba(72, 4, 14, 0.42)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = textColor;
+        } else if (poster.layoutId === 'minimal-silk-ribbon') {
+          ctx.fillStyle = accentColor;
+        } else if (poster.layoutId === 'minimal-paint-splash') {
+          ctx.shadowColor = 'rgba(20, 19, 22, 0.12)';
+          ctx.shadowBlur = 24;
+          ctx.shadowOffsetY = 8;
+          ctx.fillStyle = textColor;
+        } else {
+          ctx.fillStyle = isLightColor(poster.backgroundColor) ? accentColor : textColor;
+        }
+
+        drawTrackedLine(ctx, rawLine, anchorX, cursorY, text.align, lineTracking);
+        ctx.restore();
+
+        cursorY += lineSize * (isMinimalHero ? 0.96 : 0.96);
+        if (poster.layoutId === 'minimal-cobalt-pop') {
+          cursorY = Math.max(cursorY, Math.round(H * 0.745));
+        } else if (useSalePillOnWord) {
+          cursorY += 26;
+        }
+        continue;
       }
+
+      if (useSalePillOnWord) {
+        const pillFontSize = Math.round(discountSize * 0.62);
+        const pillTrack = Math.round(pillFontSize * 0.14);
+        ctx.font = `800 ${pillFontSize}px "Montserrat", "Manrope", sans-serif`;
+        const labelW = measureTrackedWidth(ctx, rawLine, pillTrack);
+        const padX = Math.round(pillFontSize * 1.05);
+        const padY = Math.round(pillFontSize * 0.46);
+        const pillW = labelW + padX * 2;
+        const pillH = pillFontSize + padY * 2;
+
+        let pillX = anchorX;
+        if (text.align === 'center') pillX = anchorX - pillW / 2;
+        else if (text.align === 'right') pillX = anchorX - pillW;
+
+        const pillFill = accentColor;
+        const pillText = isLightColor(accentColor) ? '#780A19' : '#FFFDF8';
+
+        ctx.save();
+        ctx.shadowColor = isLightColor(poster.backgroundColor)
+          ? rgba(accentColor, 0.28)
+          : 'rgba(0, 0, 0, 0.34)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        ctx.beginPath();
+        ctx.roundRect(pillX, cursorY, pillW, pillH, 999);
+        ctx.fillStyle = pillFill;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = pillText;
+        ctx.textBaseline = 'middle';
+        drawTrackedLine(
+          ctx,
+          rawLine,
+          pillX + pillW / 2,
+          cursorY + pillH / 2 + 1,
+          'center',
+          pillTrack
+        );
+        ctx.restore();
+
+        cursorY += pillH + 16;
+        continue;
+      }
+
+      ctx.save();
+      ctx.font = `${fonts.displayWeight} ${discountSize}px ${fonts.displayFamily}`;
+      if (poster.layoutId === 'minimal-cobalt-pop') {
+        ctx.fillStyle = '#133075';
+      } else {
+        ctx.fillStyle = textColor;
+      }
+      if (!isLightColor(poster.backgroundColor) && poster.layoutId !== 'minimal-cobalt-pop') {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 6;
+      }
+
+      const wrapped = wrapTrackedText(ctx, rawLine, maxBlockWidth, discountTracking);
+      for (const line of wrapped) {
+        drawTrackedLine(ctx, line, anchorX, cursorY, text.align, discountTracking);
+        cursorY += discountSize * 1.08;
+      }
+      ctx.restore();
     }
     cursorY += 12;
   }
@@ -847,6 +1095,10 @@ export async function renderPosterToCanvas(
   let mainImg: HTMLImageElement | null = null;
   let panelImgs: Array<HTMLImageElement | null> = [];
 
+  const isPureVectorPoster =
+    poster.layoutId === 'minimal-kinetic-crimson' ||
+    poster.layoutId === 'minimal-cobalt-pop';
+
   if (poster.layoutId === 'product-collection') {
     const panelUrls = COLLECTION_PANELS.map((p, idx) =>
       idx === 0 && selectedProduct ? selectedProduct.url : p.url
@@ -854,7 +1106,7 @@ export async function renderPosterToCanvas(
     panelImgs = await Promise.all(
       panelUrls.map((url) => loadImage(url).catch(() => null))
     );
-  } else {
+  } else if (!isPureVectorPoster || selectedProduct) {
     const imgUrl = selectedProduct ? selectedProduct.url : poster.defaultArtworkUrl;
     mainImg = await loadImage(imgUrl).catch(() => null);
   }
@@ -877,6 +1129,10 @@ export async function renderPosterToCanvas(
 
   if (poster.layoutId === 'product-collection') {
     drawCollectionPosterSync(ctx, poster, selectedProduct, panelImgs);
+  } else if (poster.layoutId === 'minimal-kinetic-crimson' && !selectedProduct) {
+    drawKineticCrimsonPosterSync(ctx, poster);
+  } else if (poster.layoutId === 'minimal-cobalt-pop' && !selectedProduct) {
+    drawCobaltPopPosterSync(ctx, poster);
   } else {
     drawPhotographicPosterSync(ctx, poster, selectedProduct, mainImg);
   }

@@ -23,7 +23,7 @@ import { preloadImages } from './lib/imageCache';
 import { POSTER_BASE_HEIGHT, POSTER_BASE_WIDTH } from './lib/posterRenderer';
 import type { PosterConfig, ProductAsset } from './types/poster';
 
-const STORAGE_KEY = 'unana-poster-studio-mn-8-countdown-bold-v3';
+const STORAGE_KEY = 'unana-poster-studio-minimal-50-v1';
 
 function loadSavedPosters(): PosterConfig[] {
   const defaults = createDefaultPosters();

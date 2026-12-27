@@ -15,6 +15,14 @@ export type TextAlignment = 'left' | 'center' | 'right';
 export type LogoPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-center';
 
 export type PosterLayoutId =
+  | 'minimal-cobalt-3d'
+  | 'minimal-crimson-foil'
+  | 'minimal-kinetic-crimson'
+  | 'minimal-silk-ribbon'
+  | 'minimal-paint-splash'
+  | 'minimal-gold-obsidian'
+  | 'minimal-cobalt-pop'
+  | 'minimal-cloud-3d'
   | 'approved-original'
   | 'campaign-50'
   | 'number-3'

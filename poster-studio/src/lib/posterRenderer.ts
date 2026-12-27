@@ -853,9 +853,6 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
                                 ? 72
                                 : 80;
     const discountSize = Math.round(baseDiscount * text.discountScale);
-    const discountTracking = Math.round(
-      discountSize * (isMinimalSculpture ? 0.14 : 0.022)
-    );
 
     const rawLines = text.discount
       .toUpperCase()
@@ -873,16 +870,87 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       poster.layoutId === 'minimal-paint-splash' ||
       poster.layoutId === 'minimal-cloud-3d';
 
+    // Group consecutive non-percentage lines into a single sleek pill when pill mode is active
+    const pillLinesBuffer: string[] = [];
+    const flushPillBuffer = () => {
+      if (pillLinesBuffer.length === 0) return;
+      const isMultiLinePill = pillLinesBuffer.length > 1;
+      const longestLen = Math.max(...pillLinesBuffer.map((l) => l.length));
+      const basePillSize = isMultiLinePill
+        ? poster.layoutId === 'joy-balloon-burst'
+          ? 31
+          : 35
+        : longestLen > 14
+          ? 38
+          : Math.round(discountSize * 0.68);
+      const pillFontSize = Math.round(basePillSize * text.discountScale);
+      const pillTrack = Math.round(pillFontSize * (longestLen > 14 ? 0.06 : 0.16));
+      ctx.font = `800 ${pillFontSize}px "Montserrat", "Manrope", sans-serif`;
+
+      const maxLineW = Math.max(
+        ...pillLinesBuffer.map((l) => measureTrackedWidth(ctx, l, pillTrack))
+      );
+      const padX = Math.round(pillFontSize * (isMultiLinePill ? 1.15 : 1.05));
+      const padY = Math.round(pillFontSize * (isMultiLinePill ? 0.56 : 0.52));
+      const lineGap = Math.round(pillFontSize * 0.28);
+      const pillW = Math.min(W - 84, maxLineW + padX * 2);
+      const pillH =
+        pillLinesBuffer.length * pillFontSize +
+        (pillLinesBuffer.length - 1) * lineGap +
+        padY * 2;
+      const pillRadius = isMultiLinePill ? Math.round(pillH * 0.32) : 999;
+
+      let pillX = anchorX;
+      if (text.align === 'center') pillX = anchorX - pillW / 2;
+      else if (text.align === 'right') pillX = anchorX - pillW;
+
+      const pillFill = accentColor;
+      const pillText = isLightColor(accentColor)
+        ? poster.layoutId === 'joy-cotton-cloud-sky'
+          ? '#133185'
+          : '#780A19'
+        : '#FFFDF8';
+
+      ctx.save();
+      ctx.shadowColor = isLightColor(poster.backgroundColor)
+        ? rgba(accentColor, 0.32)
+        : 'rgba(0, 0, 0, 0.34)';
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = 12;
+      ctx.beginPath();
+      ctx.roundRect(pillX, cursorY, pillW, pillH, pillRadius);
+      ctx.fillStyle = pillFill;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = pillText;
+      ctx.textBaseline = 'middle';
+      const contentH =
+        pillLinesBuffer.length * pillFontSize +
+        (pillLinesBuffer.length - 1) * lineGap;
+      let lineCenterY = cursorY + (pillH - contentH) / 2 + pillFontSize / 2 + 1;
+      for (const pl of pillLinesBuffer) {
+        drawTrackedLine(ctx, pl, pillX + pillW / 2, lineCenterY, 'center', pillTrack);
+        lineCenterY += pillFontSize + lineGap;
+      }
+      ctx.restore();
+
+      cursorY += pillH + 16;
+      pillLinesBuffer.length = 0;
+    };
+
     for (let li = 0; li < rawLines.length; li++) {
       const rawLine = rawLines[li];
       const isHeroPercent = /^-?\d+%$/.test(rawLine);
 
       if (isHeroPercent) {
+        flushPillBuffer();
         const heroMultiplier =
           poster.layoutId === 'joy-cotton-cloud-sky'
-            ? 3.35
+            ? 3.15
             : poster.layoutId === 'joy-balloon-burst'
-              ? 3.05
+              ? 2.85
               : poster.layoutId === 'minimal-kinetic-crimson'
                 ? 3.35
                 : poster.layoutId === 'minimal-cobalt-pop'
@@ -937,63 +1005,27 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
         if (poster.layoutId === 'minimal-cobalt-pop') {
           cursorY = Math.max(cursorY, Math.round(H * 0.745));
         } else if (useSalePillOnWord) {
-          cursorY += 26;
+          cursorY += 20;
         }
         continue;
       }
 
       if (useSalePillOnWord) {
-        const pillFontSize = Math.round(discountSize * 0.68);
-        const pillTrack = Math.round(pillFontSize * 0.22);
-        ctx.font = `800 ${pillFontSize}px "Montserrat", "Manrope", sans-serif`;
-        const labelW = measureTrackedWidth(ctx, rawLine, pillTrack);
-        const padX = Math.round(pillFontSize * 1.15);
-        const padY = Math.round(pillFontSize * 0.44);
-        const pillW = labelW + padX * 2;
-        const pillH = pillFontSize + padY * 2;
-
-        let pillX = anchorX;
-        if (text.align === 'center') pillX = anchorX - pillW / 2;
-        else if (text.align === 'right') pillX = anchorX - pillW;
-
-        const pillFill = accentColor;
-        const pillText = isLightColor(accentColor)
-          ? poster.layoutId === 'joy-cotton-cloud-sky'
-            ? '#133185'
-            : '#780A19'
-          : '#FFFDF8';
-
-        ctx.save();
-        ctx.shadowColor = isLightColor(poster.backgroundColor)
-          ? rgba(accentColor, 0.32)
-          : 'rgba(0, 0, 0, 0.34)';
-        ctx.shadowBlur = 26;
-        ctx.shadowOffsetY = 12;
-        ctx.beginPath();
-        ctx.roundRect(pillX, cursorY, pillW, pillH, 999);
-        ctx.fillStyle = pillFill;
-        ctx.fill();
-        ctx.restore();
-
-        ctx.save();
-        ctx.fillStyle = pillText;
-        ctx.textBaseline = 'middle';
-        drawTrackedLine(
-          ctx,
-          rawLine,
-          pillX + pillW / 2,
-          cursorY + pillH / 2 + 1,
-          'center',
-          pillTrack
-        );
-        ctx.restore();
-
-        cursorY += pillH + 16;
+        pillLinesBuffer.push(rawLine);
         continue;
       }
 
       ctx.save();
-      ctx.font = `${fonts.displayWeight} ${discountSize}px ${fonts.displayFamily}`;
+      const effectiveSize =
+        isMinimalSculpture && rawLine.length > 10
+          ? Math.round(52 * text.discountScale)
+          : isMinimalSculpture && rawLines.length > 1
+            ? Math.round(52 * text.discountScale)
+            : discountSize;
+      const effectiveTracking = Math.round(
+        effectiveSize * (isMinimalSculpture && rawLine.length > 10 ? 0.06 : isMinimalSculpture ? 0.1 : 0.022)
+      );
+      ctx.font = `${fonts.displayWeight} ${effectiveSize}px ${fonts.displayFamily}`;
       if (poster.layoutId === 'minimal-cobalt-pop') {
         ctx.fillStyle = '#133075';
       } else {
@@ -1013,13 +1045,14 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
         ctx.shadowOffsetY = 6;
       }
 
-      const wrapped = wrapTrackedText(ctx, rawLine, maxBlockWidth, discountTracking);
+      const wrapped = wrapTrackedText(ctx, rawLine, maxBlockWidth, effectiveTracking);
       for (const line of wrapped) {
-        drawTrackedLine(ctx, line, anchorX, cursorY, text.align, discountTracking);
-        cursorY += discountSize * 1.08;
+        drawTrackedLine(ctx, line, anchorX, cursorY, text.align, effectiveTracking);
+        cursorY += effectiveSize * 1.14;
       }
       ctx.restore();
     }
+    flushPillBuffer();
     cursorY += 12;
   }
 

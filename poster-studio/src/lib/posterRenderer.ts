@@ -614,6 +614,13 @@ function drawSubtleLegibilityScrim(ctx: CanvasRenderingContext2D, poster: Poster
     botGrad.addColorStop(1, 'rgba(130, 18, 32, 0.42)');
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 120, W, 120);
+  } else if (poster.layoutId === 'wh-editorial-photo-rush') {
+    const topGrad = ctx.createLinearGradient(0, 0, 0, 520);
+    topGrad.addColorStop(0, 'rgba(255, 253, 248, 0.86)');
+    topGrad.addColorStop(0.68, 'rgba(255, 253, 248, 0.68)');
+    topGrad.addColorStop(1, 'rgba(255, 253, 248, 0)');
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, 0, W, 520);
   }
 }
 
@@ -645,17 +652,27 @@ function drawBrandLogoSync(
       ? 280
       : poster.layoutId === 'joy-balloon-burst'
         ? 250
-        : poster.layoutId === 'joy-lollipop-carnival'
-          ? 38
-          : poster.layoutId === 'joy-balloon-clouds' ||
-              poster.layoutId === 'joy-cotton-candy' ||
-              poster.layoutId === 'joy-candy-land' ||
-              poster.layoutId === 'joy-gummy-jelly' ||
-              poster.layoutId === 'joy-rainbow-bubbles'
-            ? 44
-            : isFramed
-              ? Math.max(64, poster.frameWidth + 22)
-              : 52;
+        : poster.layoutId === 'wh-gates-open' ||
+            poster.layoutId === 'wh-cart-sprint' ||
+            poster.layoutId === 'wh-cobalt-rush' ||
+            poster.layoutId === 'wh-red-ribbon-rush' ||
+            poster.layoutId === 'wh-editorial-photo-rush'
+          ? 34
+          : poster.layoutId === 'wh-giant-50-crates' ||
+              poster.layoutId === 'wh-isometric-rush' ||
+              poster.layoutId === 'wh-forklift-50'
+            ? 42
+            : poster.layoutId === 'joy-lollipop-carnival'
+              ? 38
+              : poster.layoutId === 'joy-balloon-clouds' ||
+                  poster.layoutId === 'joy-cotton-candy' ||
+                  poster.layoutId === 'joy-candy-land' ||
+                  poster.layoutId === 'joy-gummy-jelly' ||
+                  poster.layoutId === 'joy-rainbow-bubbles'
+                ? 44
+                : isFramed
+                  ? Math.max(64, poster.frameWidth + 22)
+                  : 52;
 
   let x = (W - drawW) / 2;
   let y = marginY;
@@ -805,6 +822,12 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
   // 2. Monumental Primary Discount / 50% Sale Callout
   if (text.showDiscount && text.discount.trim()) {
     const isMinimalHero =
+      poster.layoutId === 'wh-gates-open' ||
+      poster.layoutId === 'wh-cart-sprint' ||
+      poster.layoutId === 'wh-isometric-rush' ||
+      poster.layoutId === 'wh-cobalt-rush' ||
+      poster.layoutId === 'wh-red-ribbon-rush' ||
+      poster.layoutId === 'wh-editorial-photo-rush' ||
       poster.layoutId === 'joy-balloon-burst' ||
       poster.layoutId === 'joy-cotton-cloud-sky' ||
       poster.layoutId === 'minimal-kinetic-crimson' ||
@@ -812,6 +835,8 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       poster.layoutId === 'minimal-paint-splash' ||
       poster.layoutId === 'minimal-silk-ribbon';
     const isMinimalSculpture =
+      poster.layoutId === 'wh-giant-50-crates' ||
+      poster.layoutId === 'wh-forklift-50' ||
       poster.layoutId === 'joy-balloon-clouds' ||
       poster.layoutId === 'joy-rainbow-bubbles' ||
       poster.layoutId === 'joy-cotton-candy' ||
@@ -824,34 +849,42 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       poster.layoutId === 'minimal-cloud-3d';
 
     const baseDiscount =
-      poster.layoutId === 'joy-cotton-cloud-sky'
-        ? 92
-        : poster.layoutId === 'joy-balloon-burst'
+      poster.layoutId === 'wh-isometric-rush'
+        ? 78
+        : poster.layoutId === 'wh-gates-open' ||
+            poster.layoutId === 'wh-cart-sprint' ||
+            poster.layoutId === 'wh-cobalt-rush' ||
+            poster.layoutId === 'wh-red-ribbon-rush' ||
+            poster.layoutId === 'wh-editorial-photo-rush'
           ? 84
-          : poster.layoutId === 'joy-candy-land' ||
-              poster.layoutId === 'joy-lollipop-carnival'
-            ? 106
-            : poster.layoutId === 'joy-gummy-jelly'
-              ? 96
-              : poster.layoutId === 'minimal-kinetic-crimson'
-                ? 92
-                : poster.layoutId === 'minimal-cobalt-pop'
+          : poster.layoutId === 'joy-cotton-cloud-sky'
+            ? 92
+            : poster.layoutId === 'joy-balloon-burst'
+              ? 84
+              : poster.layoutId === 'joy-candy-land' ||
+                  poster.layoutId === 'joy-lollipop-carnival'
+                ? 106
+                : poster.layoutId === 'joy-gummy-jelly'
                   ? 96
-                  : poster.layoutId === 'minimal-paint-splash'
-                    ? 80
-                    : poster.layoutId === 'minimal-silk-ribbon'
-                      ? 88
-                      : isMinimalSculpture
-                        ? 94
-                        : poster.layoutId === 'product-collection'
-                          ? 76
-                          : poster.layoutId === 'product-hero'
-                            ? 64
-                            : poster.layoutId === 'shopping-day'
-                              ? 80
-                              : poster.layoutId === 'sibling-campaign'
-                                ? 72
-                                : 80;
+                  : poster.layoutId === 'minimal-kinetic-crimson'
+                    ? 92
+                    : poster.layoutId === 'minimal-cobalt-pop'
+                      ? 96
+                      : poster.layoutId === 'minimal-paint-splash'
+                        ? 80
+                        : poster.layoutId === 'minimal-silk-ribbon'
+                          ? 88
+                          : isMinimalSculpture
+                            ? 94
+                            : poster.layoutId === 'product-collection'
+                              ? 76
+                              : poster.layoutId === 'product-hero'
+                                ? 64
+                                : poster.layoutId === 'shopping-day'
+                                  ? 80
+                                  : poster.layoutId === 'sibling-campaign'
+                                    ? 72
+                                    : 80;
     const discountSize = Math.round(baseDiscount * text.discountScale);
 
     const rawLines = text.discount
@@ -861,6 +894,14 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       .filter(Boolean);
 
     const useSalePillOnWord =
+      poster.layoutId === 'wh-gates-open' ||
+      poster.layoutId === 'wh-cart-sprint' ||
+      poster.layoutId === 'wh-giant-50-crates' ||
+      poster.layoutId === 'wh-isometric-rush' ||
+      poster.layoutId === 'wh-cobalt-rush' ||
+      poster.layoutId === 'wh-forklift-50' ||
+      poster.layoutId === 'wh-red-ribbon-rush' ||
+      poster.layoutId === 'wh-editorial-photo-rush' ||
       poster.layoutId === 'joy-balloon-clouds' ||
       poster.layoutId === 'joy-rainbow-bubbles' ||
       poster.layoutId === 'joy-cotton-candy' ||
@@ -906,7 +947,8 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
 
       const pillFill = accentColor;
       const pillText = isLightColor(accentColor)
-        ? poster.layoutId === 'joy-cotton-cloud-sky'
+        ? poster.layoutId === 'joy-cotton-cloud-sky' ||
+          poster.layoutId === 'wh-cobalt-rush'
           ? '#133185'
           : '#780A19'
         : '#FFFDF8';
@@ -947,30 +989,62 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       if (isHeroPercent) {
         flushPillBuffer();
         const heroMultiplier =
-          poster.layoutId === 'joy-cotton-cloud-sky'
-            ? 3.15
-            : poster.layoutId === 'joy-balloon-burst'
-              ? 2.85
-              : poster.layoutId === 'minimal-kinetic-crimson'
-                ? 3.35
-                : poster.layoutId === 'minimal-cobalt-pop'
-                  ? 3.5
-                  : poster.layoutId === 'minimal-paint-splash'
-                    ? 2.85
-                    : poster.layoutId === 'minimal-silk-ribbon'
-                      ? 2.55
-                      : 1.72;
+          poster.layoutId === 'wh-isometric-rush'
+            ? 1.92
+            : poster.layoutId === 'wh-gates-open' ||
+                poster.layoutId === 'wh-cart-sprint' ||
+                poster.layoutId === 'wh-cobalt-rush' ||
+                poster.layoutId === 'wh-red-ribbon-rush' ||
+                poster.layoutId === 'wh-editorial-photo-rush'
+              ? 2.35
+              : poster.layoutId === 'joy-cotton-cloud-sky'
+                ? 3.15
+                : poster.layoutId === 'joy-balloon-burst'
+                  ? 2.85
+                  : poster.layoutId === 'minimal-kinetic-crimson'
+                    ? 3.35
+                    : poster.layoutId === 'minimal-cobalt-pop'
+                      ? 3.5
+                      : poster.layoutId === 'minimal-paint-splash'
+                        ? 2.85
+                        : poster.layoutId === 'minimal-silk-ribbon'
+                          ? 2.55
+                          : 1.72;
         const lineSize = Math.round(discountSize * heroMultiplier);
         const lineTracking = Math.round(lineSize * -0.02);
 
         ctx.save();
         ctx.font = `${fonts.displayWeight} ${lineSize}px ${fonts.displayFamily}`;
-        if (poster.layoutId === 'joy-cotton-cloud-sky') {
-          ctx.shadowColor = 'rgba(42, 74, 158, 0.34)';
+        if (
+          poster.layoutId === 'joy-cotton-cloud-sky' ||
+          poster.layoutId === 'wh-gates-open'
+        ) {
+          ctx.shadowColor = 'rgba(22, 68, 152, 0.38)';
           ctx.shadowBlur = 32;
           ctx.shadowOffsetX = 0;
           ctx.shadowOffsetY = 14;
           ctx.fillStyle = '#FFFFFF';
+        } else if (poster.layoutId === 'wh-cobalt-rush') {
+          ctx.shadowColor = 'rgba(4, 18, 66, 0.45)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = '#FFFFFF';
+        } else if (poster.layoutId === 'wh-red-ribbon-rush') {
+          ctx.shadowColor = 'rgba(72, 4, 14, 0.46)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = '#FFFFFF';
+        } else if (
+          poster.layoutId === 'wh-cart-sprint' ||
+          poster.layoutId === 'wh-editorial-photo-rush' ||
+          poster.layoutId === 'wh-isometric-rush'
+        ) {
+          ctx.shadowColor = 'rgba(20, 34, 78, 0.16)';
+          ctx.shadowBlur = 22;
+          ctx.shadowOffsetY = 8;
+          ctx.fillStyle = textColor;
         } else if (poster.layoutId === 'joy-balloon-burst') {
           ctx.shadowColor = 'rgba(20, 44, 128, 0.16)';
           ctx.shadowBlur = 24;

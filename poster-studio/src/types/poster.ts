@@ -15,6 +15,14 @@ export type TextAlignment = 'left' | 'center' | 'right';
 export type LogoPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-center';
 
 export type PosterLayoutId =
+  | 'wh-gates-open'
+  | 'wh-cart-sprint'
+  | 'wh-giant-50-crates'
+  | 'wh-isometric-rush'
+  | 'wh-cobalt-rush'
+  | 'wh-forklift-50'
+  | 'wh-red-ribbon-rush'
+  | 'wh-editorial-photo-rush'
   | 'joy-balloon-clouds'
   | 'joy-rainbow-bubbles'
   | 'joy-cotton-candy'

@@ -23,7 +23,7 @@ import { preloadImages } from './lib/imageCache';
 import { POSTER_BASE_HEIGHT, POSTER_BASE_WIDTH } from './lib/posterRenderer';
 import type { PosterConfig, ProductAsset } from './types/poster';
 
-const STORAGE_KEY = 'unana-poster-studio-joy-clearance-v1';
+const STORAGE_KEY = 'unana-poster-studio-wh-rush-v1';
 
 function loadSavedPosters(): PosterConfig[] {
   const defaults = createDefaultPosters();

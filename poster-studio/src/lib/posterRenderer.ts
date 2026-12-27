@@ -643,9 +643,19 @@ function drawBrandLogoSync(
   const marginY =
     poster.layoutId === 'minimal-paint-splash'
       ? 280
-      : isFramed
-        ? Math.max(64, poster.frameWidth + 22)
-        : 52;
+      : poster.layoutId === 'joy-balloon-burst'
+        ? 250
+        : poster.layoutId === 'joy-lollipop-carnival'
+          ? 38
+          : poster.layoutId === 'joy-balloon-clouds' ||
+              poster.layoutId === 'joy-cotton-candy' ||
+              poster.layoutId === 'joy-candy-land' ||
+              poster.layoutId === 'joy-gummy-jelly' ||
+              poster.layoutId === 'joy-rainbow-bubbles'
+            ? 44
+            : isFramed
+              ? Math.max(64, poster.frameWidth + 22)
+              : 52;
 
   let x = (W - drawW) / 2;
   let y = marginY;
@@ -795,39 +805,56 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
   // 2. Monumental Primary Discount / 50% Sale Callout
   if (text.showDiscount && text.discount.trim()) {
     const isMinimalHero =
+      poster.layoutId === 'joy-balloon-burst' ||
+      poster.layoutId === 'joy-cotton-cloud-sky' ||
       poster.layoutId === 'minimal-kinetic-crimson' ||
       poster.layoutId === 'minimal-cobalt-pop' ||
       poster.layoutId === 'minimal-paint-splash' ||
       poster.layoutId === 'minimal-silk-ribbon';
     const isMinimalSculpture =
+      poster.layoutId === 'joy-balloon-clouds' ||
+      poster.layoutId === 'joy-rainbow-bubbles' ||
+      poster.layoutId === 'joy-cotton-candy' ||
+      poster.layoutId === 'joy-candy-land' ||
+      poster.layoutId === 'joy-gummy-jelly' ||
+      poster.layoutId === 'joy-lollipop-carnival' ||
       poster.layoutId === 'minimal-cobalt-3d' ||
       poster.layoutId === 'minimal-crimson-foil' ||
       poster.layoutId === 'minimal-gold-obsidian' ||
       poster.layoutId === 'minimal-cloud-3d';
 
     const baseDiscount =
-      poster.layoutId === 'minimal-kinetic-crimson'
+      poster.layoutId === 'joy-cotton-cloud-sky'
         ? 92
-        : poster.layoutId === 'minimal-cobalt-pop'
-          ? 96
-          : poster.layoutId === 'minimal-paint-splash'
-            ? 80
-            : poster.layoutId === 'minimal-silk-ribbon'
-              ? 88
-              : isMinimalSculpture
-                ? 88
-                : poster.layoutId === 'product-collection'
-                  ? 76
-                  : poster.layoutId === 'product-hero'
-                    ? 64
-                    : poster.layoutId === 'shopping-day'
-                      ? 80
-                      : poster.layoutId === 'sibling-campaign'
-                        ? 72
-                        : 80;
+        : poster.layoutId === 'joy-balloon-burst'
+          ? 84
+          : poster.layoutId === 'joy-candy-land' ||
+              poster.layoutId === 'joy-lollipop-carnival'
+            ? 106
+            : poster.layoutId === 'joy-gummy-jelly'
+              ? 96
+              : poster.layoutId === 'minimal-kinetic-crimson'
+                ? 92
+                : poster.layoutId === 'minimal-cobalt-pop'
+                  ? 96
+                  : poster.layoutId === 'minimal-paint-splash'
+                    ? 80
+                    : poster.layoutId === 'minimal-silk-ribbon'
+                      ? 88
+                      : isMinimalSculpture
+                        ? 94
+                        : poster.layoutId === 'product-collection'
+                          ? 76
+                          : poster.layoutId === 'product-hero'
+                            ? 64
+                            : poster.layoutId === 'shopping-day'
+                              ? 80
+                              : poster.layoutId === 'sibling-campaign'
+                                ? 72
+                                : 80;
     const discountSize = Math.round(baseDiscount * text.discountScale);
     const discountTracking = Math.round(
-      discountSize * (isMinimalSculpture ? 0.08 : 0.022)
+      discountSize * (isMinimalSculpture ? 0.14 : 0.022)
     );
 
     const rawLines = text.discount
@@ -837,6 +864,11 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       .filter(Boolean);
 
     const useSalePillOnWord =
+      poster.layoutId === 'joy-balloon-clouds' ||
+      poster.layoutId === 'joy-rainbow-bubbles' ||
+      poster.layoutId === 'joy-cotton-candy' ||
+      poster.layoutId === 'joy-balloon-burst' ||
+      poster.layoutId === 'joy-cotton-cloud-sky' ||
       poster.layoutId === 'minimal-kinetic-crimson' ||
       poster.layoutId === 'minimal-paint-splash' ||
       poster.layoutId === 'minimal-cloud-3d';
@@ -847,21 +879,36 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
 
       if (isHeroPercent) {
         const heroMultiplier =
-          poster.layoutId === 'minimal-kinetic-crimson'
+          poster.layoutId === 'joy-cotton-cloud-sky'
             ? 3.35
-            : poster.layoutId === 'minimal-cobalt-pop'
-              ? 3.5
-              : poster.layoutId === 'minimal-paint-splash'
-                ? 2.85
-                : poster.layoutId === 'minimal-silk-ribbon'
-                  ? 2.55
-                  : 1.72;
+            : poster.layoutId === 'joy-balloon-burst'
+              ? 3.05
+              : poster.layoutId === 'minimal-kinetic-crimson'
+                ? 3.35
+                : poster.layoutId === 'minimal-cobalt-pop'
+                  ? 3.5
+                  : poster.layoutId === 'minimal-paint-splash'
+                    ? 2.85
+                    : poster.layoutId === 'minimal-silk-ribbon'
+                      ? 2.55
+                      : 1.72;
         const lineSize = Math.round(discountSize * heroMultiplier);
         const lineTracking = Math.round(lineSize * -0.02);
 
         ctx.save();
         ctx.font = `${fonts.displayWeight} ${lineSize}px ${fonts.displayFamily}`;
-        if (poster.layoutId === 'minimal-cobalt-pop') {
+        if (poster.layoutId === 'joy-cotton-cloud-sky') {
+          ctx.shadowColor = 'rgba(42, 74, 158, 0.34)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = '#FFFFFF';
+        } else if (poster.layoutId === 'joy-balloon-burst') {
+          ctx.shadowColor = 'rgba(20, 44, 128, 0.16)';
+          ctx.shadowBlur = 24;
+          ctx.shadowOffsetY = 10;
+          ctx.fillStyle = textColor;
+        } else if (poster.layoutId === 'minimal-cobalt-pop') {
           ctx.shadowColor = '#0E235C';
           ctx.shadowBlur = 0;
           ctx.shadowOffsetX = 10;
@@ -896,12 +943,12 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       }
 
       if (useSalePillOnWord) {
-        const pillFontSize = Math.round(discountSize * 0.62);
-        const pillTrack = Math.round(pillFontSize * 0.14);
+        const pillFontSize = Math.round(discountSize * 0.68);
+        const pillTrack = Math.round(pillFontSize * 0.22);
         ctx.font = `800 ${pillFontSize}px "Montserrat", "Manrope", sans-serif`;
         const labelW = measureTrackedWidth(ctx, rawLine, pillTrack);
-        const padX = Math.round(pillFontSize * 1.05);
-        const padY = Math.round(pillFontSize * 0.46);
+        const padX = Math.round(pillFontSize * 1.15);
+        const padY = Math.round(pillFontSize * 0.44);
         const pillW = labelW + padX * 2;
         const pillH = pillFontSize + padY * 2;
 
@@ -910,14 +957,18 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
         else if (text.align === 'right') pillX = anchorX - pillW;
 
         const pillFill = accentColor;
-        const pillText = isLightColor(accentColor) ? '#780A19' : '#FFFDF8';
+        const pillText = isLightColor(accentColor)
+          ? poster.layoutId === 'joy-cotton-cloud-sky'
+            ? '#133185'
+            : '#780A19'
+          : '#FFFDF8';
 
         ctx.save();
         ctx.shadowColor = isLightColor(poster.backgroundColor)
-          ? rgba(accentColor, 0.28)
+          ? rgba(accentColor, 0.32)
           : 'rgba(0, 0, 0, 0.34)';
-        ctx.shadowBlur = 24;
-        ctx.shadowOffsetY = 10;
+        ctx.shadowBlur = 26;
+        ctx.shadowOffsetY = 12;
         ctx.beginPath();
         ctx.roundRect(pillX, cursorY, pillW, pillH, 999);
         ctx.fillStyle = pillFill;
@@ -948,7 +999,15 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
       } else {
         ctx.fillStyle = textColor;
       }
-      if (!isLightColor(poster.backgroundColor) && poster.layoutId !== 'minimal-cobalt-pop') {
+      if (poster.layoutId === 'joy-lollipop-carnival') {
+        ctx.shadowColor = 'rgba(7, 20, 72, 0.45)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+      } else if (poster.layoutId === 'joy-candy-land' || poster.layoutId === 'joy-gummy-jelly') {
+        ctx.shadowColor = 'rgba(20, 28, 48, 0.14)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+      } else if (!isLightColor(poster.backgroundColor) && poster.layoutId !== 'minimal-cobalt-pop') {
         ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
         ctx.shadowBlur = 20;
         ctx.shadowOffsetY = 6;

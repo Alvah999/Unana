@@ -15,6 +15,14 @@ export type TextAlignment = 'left' | 'center' | 'right';
 export type LogoPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-center';
 
 export type PosterLayoutId =
+  | 'joy-balloon-clouds'
+  | 'joy-rainbow-bubbles'
+  | 'joy-cotton-candy'
+  | 'joy-candy-land'
+  | 'joy-balloon-burst'
+  | 'joy-gummy-jelly'
+  | 'joy-cotton-cloud-sky'
+  | 'joy-lollipop-carnival'
   | 'minimal-cobalt-3d'
   | 'minimal-crimson-foil'
   | 'minimal-kinetic-crimson'

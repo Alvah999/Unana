@@ -170,7 +170,7 @@ function buildHtml() {
 </head>
 <body>
 <canvas id="c" width="${WIDTH}" height="${HEIGHT}"></canvas>
-<canvas id="sheet" width="2400" height="2700"></canvas>
+<canvas id="sheet" width="2400" height="2960"></canvas>
 <script>
 const W = ${WIDTH}, H = ${HEIGHT};
 const canvas = document.getElementById('c');

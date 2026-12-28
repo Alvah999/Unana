@@ -3,6 +3,7 @@
  * UNANA Kidswear — Horizontal 16:9 (1920x1080) Ulaanbaatar Warehouse Clearance Poster Renderer
  * Composites the authentic UNANA paint-splash logo, bold 50% display numerals, and
  * "АГУУЛАХ ЧӨЛӨӨЛӨХ ХУДАЛДАА" Mongolian Cyrillic typography onto all 8 widescreen 16:9 renders.
+ * Pass --joy to render only the balloon-and-clouds 50% SALE poster.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -137,6 +138,16 @@ const POSTERS = [
     pillY: 398,
   },
 ];
+
+const JOY_POSTER = {
+  file: '/assets/posters/horizontal/joy-h-01-balloon-clouds.jpg',
+  layout: 'joy-balloon-clouds',
+  pillBg: '#E01E37',
+  pillFg: '#FFFDF8',
+  logoY: 122,
+  logoScale: 1.95,
+  pillY: 940,
+};
 
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
@@ -286,6 +297,7 @@ function drawScrim(kind) {
 }
 
 window.renderPoster = async function (cfg) {
+  await document.fonts.load('800 68px Montserrat');
   await document.fonts.ready;
   const [bg, logo] = await Promise.all([
     loadImg(cfg.file),
@@ -321,6 +333,43 @@ window.renderPoster = async function (cfg) {
   } else if (cfg.layout === 'hero-3d-50') {
     drawLogo(logo, cfg.logoX, cfg.logoY, cfg.logoScale || 0.96, cfg.logoBackdrop);
     drawPill(W / 2, cfg.pillY, 'АГУУЛАХ ЧӨЛӨӨЛӨХ ХУДАЛДАА', cfg.pillBg, cfg.pillFg, 36, 76, 56);
+  } else if (cfg.layout === 'joy-balloon-clouds') {
+    const lh = 94 * cfg.logoScale;
+    const lw = lh * (logo.width / logo.height);
+    ctx.save();
+    ctx.shadowColor = 'rgba(28, 25, 23, 0.12)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(logo, W / 2 - lw / 2, cfg.logoY - lh / 2, lw, lh);
+    ctx.restore();
+
+    const label = 'SALE';
+    const fontSize = 68;
+    const tracking = Math.round(fontSize * 0.22);
+    ctx.save();
+    ctx.font = '800 ' + fontSize + 'px ' + FONT_DISP;
+    const chars = label.split('');
+    const widths = chars.map((ch) => ctx.measureText(ch).width);
+    const labelW = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
+    const pw = labelW + Math.round(fontSize * 1.15) * 2;
+    const ph = fontSize + Math.round(fontSize * 0.44) * 2;
+    ctx.shadowColor = 'rgba(224, 30, 55, 0.32)';
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 12;
+    roundRect(ctx, W / 2 - pw / 2, cfg.pillY - ph / 2, pw, ph, ph / 2);
+    ctx.fillStyle = cfg.pillBg;
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = cfg.pillFg;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    let x = W / 2 - labelW / 2;
+    chars.forEach((ch, i) => {
+      ctx.fillText(ch, x, cfg.pillY + 3);
+      x += widths[i] + tracking;
+    });
+    ctx.restore();
   } else if (cfg.layout === 'left-editorial') {
     const cx = cfg.centerX;
     drawLogo(logo, cx, 235, 1.38, 'none');
@@ -410,6 +459,17 @@ async function main() {
   });
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
+
+  if (process.argv.includes('--joy')) {
+    const dataUrl = await page.evaluate((c) => window.renderPoster(c), JOY_POSTER);
+    const buf = Buffer.from(dataUrl.slice('data:image/png;base64,'.length), 'base64');
+    const outFile = process.env.JOY_OUT || path.join(OUT_DIR, 'unana_joy_h_01.png');
+    fs.writeFileSync(outFile, buf);
+    console.log(`Saved ${outFile} (${(buf.length / 1024 / 1024).toFixed(2)} MB)`);
+    await browser.close();
+    server.close();
+    return;
+  }
 
   const dataUrls = [];
   const titles = [];

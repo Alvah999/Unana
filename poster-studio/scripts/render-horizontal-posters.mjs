@@ -4,19 +4,21 @@
  * Composites the authentic UNANA paint-splash logo, bold 50% display numerals, and
  * "АГУУЛАХ ЧӨЛӨӨЛӨХ ХУДАЛДАА" Mongolian Cyrillic typography onto all 8 widescreen 16:9 renders.
  * Pass --joy to render only the balloon-and-clouds 50% SALE poster.
+ * Pass --joy-set to render the remaining seven 50% SALE posters (joy-h-02 to joy-h-08).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('/tmp/pw/node_modules/playwright-core');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/tmp/pw/node_modules/playwright-core');
 
 const WIDTH = 1920;
 const HEIGHT = 1080;
-const PUBLIC_DIR = '/workspace/poster-studio/public';
-const OUT_DIR = '/opt/cursor/artifacts';
+const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
+const OUT_DIR = process.env.OUT_DIR || '/opt/cursor/artifacts';
 
 const POSTERS = [
   {
@@ -148,6 +150,50 @@ const JOY_POSTER = {
   logoScale: 1.95,
   pillY: 940,
 };
+
+const JOY_DIR = '/assets/posters/horizontal/';
+const SOFT_SHADOW = { shadow: 'rgba(20, 28, 48, 0.14)', blur: 18, offsetY: 6 };
+
+const JOY_SET = [
+  {
+    slug: '02-rainbow-bubbles',
+    logo: { y: 112, h: 180 },
+    sale: { y: 950, size: 68, pill: '#5B39D6', color: '#FFFDF8' },
+  },
+  {
+    slug: '03-cotton-candy',
+    logo: { y: 135, h: 210 },
+    sale: { y: 930, size: 70, pill: '#E12263', color: '#FFFDF8' },
+  },
+  {
+    slug: '04-candy-land',
+    logo: { y: 165, h: 240 },
+    sale: { y: 960, size: 116, color: '#D81B32', ...SOFT_SHADOW },
+  },
+  {
+    slug: '05-balloon-burst-frame',
+    logo: { y: 230, h: 220 },
+    num: { y: 535, size: 350, color: '#15348F', shadow: 'rgba(20, 44, 128, 0.16)', blur: 24, offsetY: 10 },
+    sale: { y: 810, size: 70, pill: '#E01E37', color: '#FFFDF8' },
+  },
+  {
+    slug: '06-gummy-jelly-50',
+    logo: { y: 170, h: 240 },
+    sale: { y: 885, size: 110, color: '#143C9B', ...SOFT_SHADOW },
+  },
+  {
+    slug: '07-cotton-cloud-sky',
+    logo: { y: 160, h: 220 },
+    num: { y: 470, size: 380, color: '#FFFFFF', shadow: 'rgba(22, 68, 152, 0.38)', blur: 32, offsetY: 14 },
+    sale: { y: 750, size: 72, pill: '#FFD233', color: '#133185' },
+  },
+  {
+    slug: '08-lollipop-carnival-50',
+    x: 490,
+    logo: { y: 410, h: 320, shadow: 'rgba(0, 0, 0, 0.28)' },
+    sale: { y: 710, size: 155, color: '#FFD43B', shadow: 'rgba(7, 20, 72, 0.45)', blur: 24, offsetY: 10 },
+  },
+].map((p) => ({ ...p, file: `${JOY_DIR}joy-h-${p.slug}.jpg`, layout: 'joy-set' }));
 
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
@@ -296,6 +342,71 @@ function drawScrim(kind) {
   ctx.restore();
 }
 
+function drawTracked(text, cx, cy, size, tracking) {
+  ctx.font = '800 ' + size + 'px ' + FONT_DISP;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  const chars = text.split('');
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
+  const capH = ctx.measureText('E').actualBoundingBoxAscent;
+  let x = cx - total / 2;
+  chars.forEach((ch, i) => {
+    ctx.fillText(ch, x, cy + capH / 2);
+    x += widths[i] + tracking;
+  });
+}
+
+function trackedWidth(text, size, tracking) {
+  ctx.font = '800 ' + size + 'px ' + FONT_DISP;
+  const chars = text.split('');
+  return chars.reduce((a, ch) => a + ctx.measureText(ch).width, 0) + tracking * (chars.length - 1);
+}
+
+function drawJoySet(cfg, logo) {
+  const cx = cfg.x || W / 2;
+  const lh = cfg.logo.h;
+  const lw = lh * (logo.width / logo.height);
+  ctx.save();
+  ctx.shadowColor = cfg.logo.shadow || 'rgba(28, 25, 23, 0.12)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  ctx.drawImage(logo, cx - lw / 2, cfg.logo.y - lh / 2, lw, lh);
+  ctx.restore();
+
+  const drawPlain = (text, s, tracking) => {
+    ctx.save();
+    ctx.shadowColor = s.shadow;
+    ctx.shadowBlur = s.blur;
+    ctx.shadowOffsetY = s.offsetY;
+    ctx.fillStyle = s.color;
+    drawTracked(text, cx, s.y, s.size, Math.round(s.size * tracking));
+    ctx.restore();
+  };
+
+  if (cfg.num) drawPlain('50%', cfg.num, -0.02);
+
+  const s = cfg.sale;
+  if (!s.pill) {
+    drawPlain('SALE', s, 0.1);
+    return;
+  }
+  const tracking = Math.round(s.size * 0.16);
+  const pw = trackedWidth('SALE', s.size, tracking) + Math.round(s.size * 1.05) * 2;
+  const ph = s.size + Math.round(s.size * 0.5) * 2;
+  ctx.save();
+  ctx.shadowColor = s.pill + '52';
+  ctx.shadowBlur = 26;
+  ctx.shadowOffsetY = 12;
+  roundRect(ctx, cx - pw / 2, s.y - ph / 2, pw, ph, ph / 2);
+  ctx.fillStyle = s.pill;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = s.color;
+  drawTracked('SALE', cx, s.y, s.size, tracking);
+  ctx.restore();
+}
+
 window.renderPoster = async function (cfg) {
   await document.fonts.load('800 68px Montserrat');
   await document.fonts.ready;
@@ -305,6 +416,7 @@ window.renderPoster = async function (cfg) {
   ]);
 
   ctx.clearRect(0, 0, W, H);
+  if (cfg.layout === 'joy-set') ctx.imageSmoothingQuality = 'high';
   drawCover(ctx, bg, 0, 0, W, H);
 
   if (cfg.layout === 'top-sky') {
@@ -370,6 +482,8 @@ window.renderPoster = async function (cfg) {
       x += widths[i] + tracking;
     });
     ctx.restore();
+  } else if (cfg.layout === 'joy-set') {
+    drawJoySet(cfg, logo);
   } else if (cfg.layout === 'left-editorial') {
     const cx = cfg.centerX;
     drawLogo(logo, cx, 235, 1.38, 'none');
@@ -453,12 +567,26 @@ async function main() {
   const baseUrl = `http://127.0.0.1:${port}`;
 
   const browser = await chromium.launch({
-    executablePath: '/usr/local/bin/google-chrome',
+    executablePath: process.env.CHROME_PATH || '/usr/local/bin/google-chrome',
     headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage'],
   });
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
+
+  if (process.argv.includes('--joy-set')) {
+    fs.mkdirSync(OUT_DIR, { recursive: true });
+    for (const cfg of JOY_SET) {
+      const dataUrl = await page.evaluate((c) => window.renderPoster(c), cfg);
+      const buf = Buffer.from(dataUrl.slice('data:image/png;base64,'.length), 'base64');
+      const outFile = path.join(OUT_DIR, `unana_joy_h_${cfg.slug.replace(/-/g, '_')}.png`);
+      fs.writeFileSync(outFile, buf);
+      console.log(`Saved ${outFile} (${(buf.length / 1024 / 1024).toFixed(2)} MB)`);
+    }
+    await browser.close();
+    server.close();
+    return;
+  }
 
   if (process.argv.includes('--joy')) {
     const dataUrl = await page.evaluate((c) => window.renderPoster(c), JOY_POSTER);

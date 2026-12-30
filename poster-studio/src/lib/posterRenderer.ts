@@ -19,31 +19,34 @@ interface FontSpec {
   kickerWeight: number;
 }
 
+/**
+ * All font families include native Mongolian Cyrillic (Ө/ө, Ү/ү) glyphs.
+ */
 function getFontSpec(preset: TypographyPreset): FontSpec {
   switch (preset) {
     case 'couture':
       return {
-        kickerFamily: '"DM Sans", sans-serif',
+        kickerFamily: '"Manrope", sans-serif',
         displayFamily: '"Playfair Display", Georgia, serif',
         subtitleFamily: '"Cormorant Garamond", Georgia, serif',
         subtitleItalic: true,
         displayWeight: 700,
-        kickerWeight: 500,
+        kickerWeight: 600,
       };
     case 'editorial':
       return {
-        kickerFamily: '"DM Sans", sans-serif',
+        kickerFamily: '"Manrope", sans-serif',
         displayFamily: '"Playfair Display", Georgia, serif',
-        subtitleFamily: '"DM Sans", sans-serif',
+        subtitleFamily: '"Manrope", sans-serif',
         subtitleItalic: false,
-        displayWeight: 600,
+        displayWeight: 700,
         kickerWeight: 600,
       };
     case 'campaign':
       return {
-        kickerFamily: '"DM Sans", sans-serif',
-        displayFamily: '"Syne", "DM Sans", sans-serif',
-        subtitleFamily: '"DM Sans", sans-serif',
+        kickerFamily: '"Manrope", sans-serif',
+        displayFamily: '"Montserrat", "Manrope", sans-serif',
+        subtitleFamily: '"Manrope", sans-serif',
         subtitleItalic: false,
         displayWeight: 800,
         kickerWeight: 600,
@@ -262,73 +265,6 @@ function drawContainedStudioProduct(
   return { x, y, w, h };
 }
 
-function drawArtisticPaintSplashes(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-  const cx = w * 0.5;
-  const cy = h * 0.54;
-
-  const strokes: Array<{
-    angle: number;
-    length: number;
-    width: number;
-    color: string;
-    alpha: number;
-    offset: number;
-  }> = [
-    { angle: -2.45, length: 450, width: 64, color: '#B82032', alpha: 0.92, offset: 95 },
-    { angle: -2.18, length: 390, width: 46, color: '#E8BB4F', alpha: 0.9, offset: 110 },
-    { angle: -1.92, length: 350, width: 52, color: '#244B9B', alpha: 0.9, offset: 120 },
-    { angle: -0.68, length: 440, width: 62, color: '#E8BB4F', alpha: 0.92, offset: 95 },
-    { angle: -0.42, length: 420, width: 56, color: '#B82032', alpha: 0.92, offset: 105 },
-    { angle: -0.95, length: 340, width: 44, color: '#244B9B', alpha: 0.88, offset: 115 },
-    { angle: 2.48, length: 420, width: 60, color: '#244B9B', alpha: 0.92, offset: 95 },
-    { angle: 2.18, length: 400, width: 48, color: '#E8BB4F', alpha: 0.9, offset: 105 },
-    { angle: 2.75, length: 370, width: 46, color: '#B82032', alpha: 0.9, offset: 110 },
-    { angle: 0.52, length: 430, width: 60, color: '#B82032', alpha: 0.92, offset: 95 },
-    { angle: 0.82, length: 400, width: 50, color: '#244B9B', alpha: 0.9, offset: 100 },
-    { angle: 0.28, length: 370, width: 42, color: '#E8BB4F', alpha: 0.92, offset: 115 },
-  ];
-
-  ctx.save();
-  for (const s of strokes) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(s.angle);
-    ctx.fillStyle = rgba(s.color, s.alpha);
-
-    ctx.beginPath();
-    ctx.moveTo(s.offset, -s.width * 0.28);
-    ctx.bezierCurveTo(
-      s.offset + s.length * 0.35,
-      -s.width * 0.72,
-      s.offset + s.length * 0.72,
-      -s.width * 0.42,
-      s.offset + s.length,
-      0
-    );
-    ctx.bezierCurveTo(
-      s.offset + s.length * 0.72,
-      s.width * 0.46,
-      s.offset + s.length * 0.3,
-      s.width * 0.68,
-      s.offset,
-      s.width * 0.26
-    );
-    ctx.closePath();
-    ctx.fill();
-
-    for (let i = 0; i < 6; i++) {
-      const dist = s.offset + s.length * (0.62 + i * 0.09);
-      const spread = (i % 2 === 0 ? 1 : -1) * (14 + i * 9);
-      const radius = Math.max(3, 12 - i * 1.5);
-      ctx.beginPath();
-      ctx.arc(dist, spread, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
 function resolveProductAsset(
   poster: PosterConfig,
   customProducts: ProductAsset[]
@@ -336,6 +272,117 @@ function resolveProductAsset(
   if (poster.selectedProductId === 'campaign') return null;
   const all = [...PRODUCT_CATALOG, ...customProducts];
   return all.find((p) => p.id === poster.selectedProductId) ?? null;
+}
+
+function drawKineticCrimsonPosterSync(ctx: CanvasRenderingContext2D, poster: PosterConfig): void {
+  const W = POSTER_BASE_WIDTH;
+  const H = POSTER_BASE_HEIGHT;
+
+  // Deep dramatic crimson studio radial backdrop
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.48, 80, W * 0.5, H * 0.5, 920);
+  bg.addColorStop(0, '#DC2038');
+  bg.addColorStop(0.58, poster.backgroundColor || '#B8182C');
+  bg.addColorStop(1, '#760B19');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle architectural grid lines
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 248, 238, 0.08)';
+  ctx.lineWidth = 1.5;
+  for (const x of [108, 540, 972]) {
+    ctx.beginPath();
+    ctx.moveTo(x, 36);
+    ctx.lineTo(x, H - 36);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255, 248, 238, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(36, 36, W - 72, H - 72);
+
+  // Kinetic echoing outline "50%" waves behind center hero
+  ctx.font = '800 320px "Montserrat", "Manrope", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const echoOffsets = [-350, -180, 180, 350];
+  for (const dy of echoOffsets) {
+    const dist = Math.abs(dy);
+    ctx.strokeStyle =
+      dist < 220 ? 'rgba(255, 248, 238, 0.22)' : 'rgba(255, 248, 238, 0.11)';
+    ctx.lineWidth = dist < 220 ? 3 : 2;
+    ctx.strokeText('50%', W / 2, H * 0.5 + dy);
+  }
+
+  // Crisp golden geometric corner accents
+  ctx.fillStyle = '#F5C533';
+  const drawSpark = (cx: number, cy: number, r: number) => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+    ctx.quadraticCurveTo(cx, cy, cx - r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+    ctx.fill();
+  };
+  drawSpark(140, 330, 26);
+  drawSpark(940, 1020, 32);
+  drawSpark(920, 260, 16);
+  drawSpark(165, 1060, 18);
+  ctx.restore();
+}
+
+function drawCobaltPopPosterSync(ctx: CanvasRenderingContext2D, poster: PosterConfig): void {
+  const W = POSTER_BASE_WIDTH;
+  const H = POSTER_BASE_HEIGHT;
+  const splitY = Math.round(H * 0.65);
+
+  // Upper 65%: Electric UNANA cobalt blue with soft radial studio glow
+  const upperBg = ctx.createRadialGradient(W * 0.5, splitY * 0.52, 60, W * 0.5, splitY * 0.52, 740);
+  upperBg.addColorStop(0, '#2856BD');
+  upperBg.addColorStop(0.65, poster.backgroundColor || '#1D449B');
+  upperBg.addColorStop(1, '#112A6B');
+  ctx.fillStyle = upperBg;
+  ctx.fillRect(0, 0, W, splitY);
+
+  // Lower 35%: Bold vibrant sunshine yellow pop block
+  const lowerBg = ctx.createLinearGradient(0, splitY, 0, H);
+  lowerBg.addColorStop(0, '#FAD03C');
+  lowerBg.addColorStop(1, '#EBB522');
+  ctx.fillStyle = lowerBg;
+  ctx.fillRect(0, splitY, W, H - splitY);
+
+  // Crisp Bauhaus geometric accents
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 253, 248, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(W / 2, splitY * 0.58, 390, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(W / 2, splitY * 0.58, 490, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Accent crimson geometric spheres echoing UNANA palette
+  ctx.fillStyle = '#E0243C';
+  ctx.beginPath();
+  ctx.arc(138, 250, 36, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#FAD03C';
+  ctx.beginPath();
+  ctx.arc(955, 310, 24, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp horizon stripe between cobalt & yellow
+  ctx.fillStyle = '#FFFDF8';
+  ctx.fillRect(0, splitY - 5, W, 10);
+
+  // Outer gallery inset border
+  ctx.strokeStyle = 'rgba(17, 42, 107, 0.18)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(34, 34, W - 68, H - 68);
+  ctx.restore();
 }
 
 function drawCollectionPosterSync(
@@ -363,7 +410,7 @@ function drawCollectionPosterSync(
   const gridWidth = panelSize * cols + gapX * (cols - 1);
   const startX = Math.round((W - gridWidth) / 2);
   const totalGridHeight = panelSize * rows + gapY * (rows - 1);
-  const startY = Math.round((H - totalGridHeight) / 2 + 28 + (poster.imageOffsetY / 100) * 180);
+  const startY = Math.round((H - totalGridHeight) / 2 + 64 + (poster.imageOffsetY / 100) * 180);
 
   const panels = COLLECTION_PANELS.map((p) => ({ ...p }));
   if (selectedProduct) {
@@ -379,11 +426,11 @@ function drawCollectionPosterSync(
   ctx.strokeStyle = hairlineColor;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(startX, startY - 28);
-  ctx.lineTo(startX + gridWidth, startY - 28);
+  ctx.moveTo(startX, startY - 26);
+  ctx.lineTo(startX + gridWidth, startY - 26);
   ctx.stroke();
 
-  const bottomDividerY = startY + totalGridHeight + (poster.showCollectionCaptions ? 34 : 28);
+  const bottomDividerY = startY + totalGridHeight + (poster.showCollectionCaptions ? 34 : 26);
   ctx.beginPath();
   ctx.moveTo(startX, bottomDividerY);
   ctx.lineTo(startX + gridWidth, bottomDividerY);
@@ -417,10 +464,17 @@ function drawCollectionPosterSync(
 
     if (poster.showCollectionCaptions) {
       ctx.save();
-      ctx.font = '500 13px "DM Sans", sans-serif';
-      ctx.fillStyle = lightBg ? 'rgba(28, 25, 23, 0.68)' : 'rgba(247, 241, 232, 0.78)';
+      ctx.font = '600 13px "Manrope", sans-serif';
+      ctx.fillStyle = lightBg ? 'rgba(28, 25, 23, 0.72)' : 'rgba(247, 241, 232, 0.82)';
       ctx.textBaseline = 'top';
-      drawTrackedLine(ctx, `${panels[i].code}  ${panels[i].caption}`, px + 2, py + panelSize + 11, 'left', 1.6);
+      drawTrackedLine(
+        ctx,
+        `${panels[i].code}   ${panels[i].caption}`,
+        px + 2,
+        py + panelSize + 11,
+        'left',
+        1.2
+      );
       ctx.restore();
     }
   }
@@ -441,49 +495,29 @@ function drawPhotographicPosterSync(
   if (!img) return;
   const usingCustomProduct = Boolean(selectedProduct);
 
-  if (usingCustomProduct) {
-    if (poster.layoutId === 'artistic-product') {
-      drawArtisticPaintSplashes(ctx, W, H);
-      drawContainedStudioProduct(ctx, img, 175, 285, 730, 790, {
-        crop: selectedProduct?.crop,
-        zoom: poster.imageScale,
-        offsetYPercent: poster.imageOffsetY,
-        rounded: 18,
-      });
-      return;
-    }
-    if (poster.layoutId === 'product-hero') {
-      drawContainedStudioProduct(ctx, img, 58, 170, 540, 990, {
-        crop: selectedProduct?.crop,
-        zoom: poster.imageScale,
-        offsetYPercent: poster.imageOffsetY,
-        rounded: 14,
-      });
-      return;
-    }
-    if (poster.layoutId === 'flat-lay') {
-      drawContainedStudioProduct(ctx, img, 130, 270, 820, 810, {
-        crop: selectedProduct?.crop,
-        zoom: poster.imageScale,
-        offsetYPercent: poster.imageOffsetY,
-        rounded: 14,
-      });
-      return;
-    }
+  if (usingCustomProduct && poster.layoutId === 'product-hero') {
+    drawContainedStudioProduct(ctx, img, 58, 170, 540, 990, {
+      crop: selectedProduct?.crop,
+      zoom: poster.imageScale,
+      offsetYPercent: poster.imageOffsetY,
+      rounded: 14,
+    });
+    return;
   }
 
   const treatment = poster.backgroundTreatment;
   if (treatment === 'framed') {
-    const pad = Math.max(20, poster.frameWidth);
+    const pad = Math.max(24, poster.frameWidth);
     const topPad = pad;
-    const bottomPad = pad + 44;
+    // Generous bottom gallery mat so the two-line store address & phone sit cleanly on pure mat
+    const bottomPad = pad + 78;
     const innerW = W - pad * 2;
     const innerH = H - topPad - bottomPad;
 
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.16)';
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 12;
+    ctx.shadowColor = 'rgba(28, 25, 23, 0.14)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 10;
     ctx.fillStyle = poster.backgroundColor;
     ctx.fillRect(pad, topPad, innerW, innerH);
     ctx.restore();
@@ -494,8 +528,18 @@ function drawPhotographicPosterSync(
       offsetYPercent: poster.imageOffsetY,
     });
 
+    // Subtle frosted top veil inside framed winter print so large burgundy serif pops crisply above the girl's hair
+    if (poster.layoutId === 'winter-campaign' && poster.text.showAllText) {
+      const topGrad = ctx.createLinearGradient(0, topPad, 0, topPad + 305);
+      topGrad.addColorStop(0, 'rgba(247, 241, 232, 0.90)');
+      topGrad.addColorStop(0.62, 'rgba(247, 241, 232, 0.48)');
+      topGrad.addColorStop(1, 'rgba(247, 241, 232, 0)');
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(pad, topPad, innerW, 305);
+    }
+
     const borderStroke = isLightColor(poster.backgroundColor)
-      ? 'rgba(28, 25, 23, 0.12)'
+      ? 'rgba(107, 18, 32, 0.22)'
       : 'rgba(247, 241, 232, 0.25)';
     ctx.strokeStyle = borderStroke;
     ctx.lineWidth = 1.5;
@@ -525,10 +569,10 @@ function drawPhotographicPosterSync(
 
 function drawSubtleLegibilityScrim(ctx: CanvasRenderingContext2D, poster: PosterConfig): void {
   if (!poster.text.showAllText) return;
+  if (poster.backgroundTreatment !== 'natural') return;
+
   const W = POSTER_BASE_WIDTH;
   const H = POSTER_BASE_HEIGHT;
-
-  if (poster.backgroundTreatment !== 'natural') return;
 
   if (poster.layoutId === 'winter-campaign') {
     const topGrad = ctx.createLinearGradient(0, 0, 0, 310);
@@ -545,52 +589,38 @@ function drawSubtleLegibilityScrim(ctx: CanvasRenderingContext2D, poster: Poster
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 150, W, 150);
   } else if (poster.layoutId === 'the-gift') {
-    const topGrad = ctx.createLinearGradient(0, 0, 0, 290);
-    topGrad.addColorStop(0, 'rgba(247, 241, 232, 0.65)');
+    const topGrad = ctx.createLinearGradient(0, 0, 0, 300);
+    topGrad.addColorStop(0, 'rgba(247, 241, 232, 0.68)');
     topGrad.addColorStop(1, 'rgba(247, 241, 232, 0)');
     ctx.fillStyle = topGrad;
-    ctx.fillRect(0, 0, W, 290);
+    ctx.fillRect(0, 0, W, 300);
 
     const botGrad = ctx.createLinearGradient(0, H - 135, 0, H);
     botGrad.addColorStop(0, 'rgba(247, 241, 232, 0)');
-    botGrad.addColorStop(0.6, 'rgba(247, 241, 232, 0.72)');
-    botGrad.addColorStop(1, 'rgba(247, 241, 232, 0.92)');
+    botGrad.addColorStop(0.58, 'rgba(247, 241, 232, 0.78)');
+    botGrad.addColorStop(1, 'rgba(247, 241, 232, 0.95)');
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 135, W, 135);
-  } else if (poster.layoutId === 'artistic-product') {
-    const topGrad = ctx.createLinearGradient(0, 0, 0, 250);
-    topGrad.addColorStop(0, 'rgba(250, 246, 239, 0.96)');
-    topGrad.addColorStop(0.62, 'rgba(250, 246, 239, 0.78)');
-    topGrad.addColorStop(1, 'rgba(250, 246, 239, 0)');
-    ctx.fillStyle = topGrad;
-    ctx.fillRect(0, 0, W, 250);
-
-    const botGrad = ctx.createLinearGradient(0, H - 185, 0, H);
-    botGrad.addColorStop(0, 'rgba(250, 246, 239, 0)');
-    botGrad.addColorStop(0.45, 'rgba(250, 246, 239, 0.82)');
-    botGrad.addColorStop(1, 'rgba(250, 246, 239, 0.96)');
-    ctx.fillStyle = botGrad;
-    ctx.fillRect(0, H - 185, W, 185);
-  } else if (poster.layoutId === 'campaign-50') {
-    const botGrad = ctx.createLinearGradient(0, H - 125, 0, H);
-    botGrad.addColorStop(0, 'rgba(130, 18, 32, 0)');
-    botGrad.addColorStop(0.65, 'rgba(130, 18, 32, 0.65)');
-    botGrad.addColorStop(1, 'rgba(130, 18, 32, 0.88)');
-    ctx.fillStyle = botGrad;
-    ctx.fillRect(0, H - 125, W, 125);
   } else if (poster.layoutId === 'sibling-campaign') {
     const botGrad = ctx.createLinearGradient(0, H - 110, 0, H);
     botGrad.addColorStop(0, 'rgba(24, 52, 118, 0)');
-    botGrad.addColorStop(0.65, 'rgba(24, 52, 118, 0.68)');
-    botGrad.addColorStop(1, 'rgba(24, 52, 118, 0.88)');
+    botGrad.addColorStop(0.65, 'rgba(24, 52, 118, 0.62)');
+    botGrad.addColorStop(1, 'rgba(24, 52, 118, 0.86)');
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 110, W, 110);
   } else if (poster.layoutId === 'shopping-day') {
     const botGrad = ctx.createLinearGradient(0, H - 120, 0, H);
     botGrad.addColorStop(0, 'rgba(130, 18, 32, 0)');
-    botGrad.addColorStop(1, 'rgba(130, 18, 32, 0.35)');
+    botGrad.addColorStop(1, 'rgba(130, 18, 32, 0.42)');
     ctx.fillStyle = botGrad;
     ctx.fillRect(0, H - 120, W, 120);
+  } else if (poster.layoutId === 'wh-editorial-photo-rush') {
+    const topGrad = ctx.createLinearGradient(0, 0, 0, 520);
+    topGrad.addColorStop(0, 'rgba(255, 253, 248, 0.86)');
+    topGrad.addColorStop(0.68, 'rgba(255, 253, 248, 0.68)');
+    topGrad.addColorStop(1, 'rgba(255, 253, 248, 0)');
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, 0, W, 520);
   }
 }
 
@@ -604,8 +634,8 @@ function drawBrandLogoSync(
 
   const W = POSTER_BASE_WIDTH;
   const H = POSTER_BASE_HEIGHT;
-  const baseMaxW = 190 * logo.scale;
-  const baseMaxH = 84 * logo.scale;
+  const baseMaxW = 210 * logo.scale;
+  const baseMaxH = 160 * logo.scale;
   const aspect = logoImg.naturalWidth / Math.max(1, logoImg.naturalHeight);
 
   let drawW = baseMaxW;
@@ -615,31 +645,65 @@ function drawBrandLogoSync(
     drawW = drawH * aspect;
   }
 
-  const margin = 56;
+  const isFramed = poster.backgroundTreatment === 'framed';
+  const marginX = isFramed ? Math.max(66, poster.frameWidth + 24) : 58;
+  const marginY =
+    poster.layoutId === 'minimal-paint-splash'
+      ? 280
+      : poster.layoutId === 'joy-balloon-burst'
+        ? 250
+        : poster.layoutId === 'wh-gates-open' ||
+            poster.layoutId === 'wh-cart-sprint' ||
+            poster.layoutId === 'wh-cobalt-rush' ||
+            poster.layoutId === 'wh-red-ribbon-rush' ||
+            poster.layoutId === 'wh-editorial-photo-rush'
+          ? 34
+          : poster.layoutId === 'wh-giant-50-crates' ||
+              poster.layoutId === 'wh-isometric-rush' ||
+              poster.layoutId === 'wh-forklift-50'
+            ? 42
+            : poster.layoutId === 'joy-lollipop-carnival'
+              ? 38
+              : poster.layoutId === 'joy-balloon-clouds' ||
+                  poster.layoutId === 'joy-cotton-candy' ||
+                  poster.layoutId === 'joy-candy-land' ||
+                  poster.layoutId === 'joy-gummy-jelly' ||
+                  poster.layoutId === 'joy-rainbow-bubbles'
+                ? 44
+                : isFramed
+                  ? Math.max(64, poster.frameWidth + 22)
+                  : 52;
+
   let x = (W - drawW) / 2;
-  let y = margin;
+  let y = marginY;
 
   switch (logo.position) {
     case 'top-left':
-      x = margin;
-      y = margin;
+      x = marginX;
+      y = marginY;
       break;
     case 'top-center':
       x = (W - drawW) / 2;
-      y = margin - 6;
+      y = marginY;
       break;
     case 'top-right':
-      x = W - margin - drawW;
-      y = margin;
+      x = W - marginX - drawW;
+      y = marginY;
       break;
     case 'bottom-center':
       x = (W - drawW) / 2;
-      y = H - margin - drawH - 32;
+      y = H - marginY - drawH - 36;
       break;
   }
 
   ctx.save();
   ctx.globalAlpha = logo.opacity;
+  // Subtle refined studio shadow so the authentic splash logo integrates cleanly on crimson/cobalt & light backdrops
+  ctx.shadowColor = isLightColor(poster.backgroundColor)
+    ? 'rgba(28, 25, 23, 0.12)'
+    : 'rgba(0, 0, 0, 0.28)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(logoImg, x, y, drawW, drawH);
@@ -647,7 +711,7 @@ function drawBrandLogoSync(
 }
 
 function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterConfig): void {
-  const { text } = poster;
+  const { text, logo } = poster;
   if (!text.showAllText) return;
 
   const W = POSTER_BASE_WIDTH;
@@ -659,11 +723,21 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
   const anchorX = (text.offsetX / 100) * W;
   const anchorY = (text.offsetY / 100) * H;
 
-  const maxBlockWidth = isRightColumnHero
-    ? Math.max(260, W - anchorX - 64)
-    : text.align === 'center'
-      ? Math.min(920, W - 120)
-      : Math.max(360, W - Math.max(anchorX, 72) - 72);
+  const hasTopLeftLogo = Boolean(logo.dataUrl) && logo.position === 'top-left' && text.offsetY < 26;
+  const hasTopRightLogo = Boolean(logo.dataUrl) && logo.position === 'top-right' && text.offsetY < 26;
+
+  let maxBlockWidth: number;
+  if (isRightColumnHero) {
+    maxBlockWidth = Math.max(260, W - anchorX - 48);
+  } else if (text.align === 'center') {
+    maxBlockWidth = Math.min(940, W - 110);
+  } else if (text.align === 'right') {
+    const leftClearance = hasTopLeftLogo ? 270 : 64;
+    maxBlockWidth = Math.max(380, Math.min(735, anchorX - leftClearance));
+  } else {
+    const rightClearance = hasTopRightLogo ? 270 : 64;
+    maxBlockWidth = Math.max(380, Math.min(735, W - anchorX - rightClearance));
+  }
 
   const textColor = text.textColor;
   const accentColor = text.accentColor;
@@ -673,77 +747,406 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
 
   let cursorY = anchorY;
 
-  // 1. Promotional Headline
-  if (text.showHeadline && text.headline.trim()) {
-    const headlineSize = Math.round(25 * text.headlineScale);
+  // 1. Discreet Brand Eyebrow + High-Impact Solid Countdown Badge
+  const hasHeadline = text.showHeadline && text.headline.trim().length > 0;
+  const hasCountdown = text.showCountdown && text.countdown.trim().length > 0;
+
+  if (hasHeadline) {
+    const headlineSize = Math.round(19 * text.headlineScale);
     const tracking = Math.round(headlineSize * text.letterSpacing);
     ctx.font = `${fonts.kickerWeight} ${headlineSize}px ${fonts.kickerFamily}`;
-    ctx.fillStyle = textColor;
+    ctx.fillStyle = rgba(textColor, 0.85);
 
     const lines = wrapTrackedText(ctx, text.headline.toUpperCase(), maxBlockWidth, tracking);
     for (const line of lines) {
       drawTrackedLine(ctx, line, anchorX, cursorY, text.align, tracking);
-      cursorY += headlineSize * 1.32;
+      cursorY += headlineSize * 1.24;
     }
+    cursorY += hasCountdown ? 8 : 10;
+  }
 
-    const ruleW = isRightColumnHero ? 56 : 58;
+  if (hasCountdown) {
+    const pillFontSize = Math.round(27 * Math.max(0.84, text.headlineScale));
+    const pillTracking = Math.round(pillFontSize * 0.11);
+    ctx.font = `800 ${pillFontSize}px "Montserrat", "Manrope", sans-serif`;
+    const badgeLabel = text.countdown.toUpperCase();
+    const labelW = measureTrackedWidth(ctx, badgeLabel, pillTracking);
+    const padX = Math.round(pillFontSize * 0.92);
+    const padY = Math.round(pillFontSize * 0.44);
+    const pillW = labelW + padX * 2;
+    const pillH = pillFontSize + padY * 2;
+
+    let pillX = anchorX;
+    if (text.align === 'center') pillX = anchorX - pillW / 2;
+    else if (text.align === 'right') pillX = anchorX - pillW;
+
+    const darkBg = !isLightColor(poster.backgroundColor);
+    const pillFill = accentColor;
+    const pillTextColor = isLightColor(accentColor) ? '#1B1416' : '#FFFDF9';
+
+    ctx.save();
+    ctx.shadowColor = darkBg ? 'rgba(0, 0, 0, 0.28)' : rgba(accentColor, 0.26);
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    ctx.beginPath();
+    ctx.roundRect(pillX, cursorY, pillW, pillH, 999);
+    ctx.fillStyle = pillFill;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = pillTextColor;
+    ctx.textBaseline = 'middle';
+    drawTrackedLine(
+      ctx,
+      badgeLabel,
+      pillX + pillW / 2,
+      cursorY + pillH / 2 + 1,
+      'center',
+      pillTracking
+    );
+    ctx.restore();
+
+    cursorY += pillH + 18;
+  } else if (hasHeadline) {
+    const ruleW = isRightColumnHero ? 54 : 58;
     let ruleX = anchorX;
     if (text.align === 'center') ruleX = anchorX - ruleW / 2;
     else if (text.align === 'right') ruleX = anchorX - ruleW;
 
-    cursorY += 6;
     ctx.fillStyle = accentColor;
     ctx.fillRect(ruleX, cursorY, ruleW, 2.5);
     cursorY += 16;
   }
 
-  // 2. Discount Callout
+  // 2. Monumental Primary Discount / 50% Sale Callout
   if (text.showDiscount && text.discount.trim()) {
+    const isMinimalHero =
+      poster.layoutId === 'wh-gates-open' ||
+      poster.layoutId === 'wh-cart-sprint' ||
+      poster.layoutId === 'wh-isometric-rush' ||
+      poster.layoutId === 'wh-cobalt-rush' ||
+      poster.layoutId === 'wh-red-ribbon-rush' ||
+      poster.layoutId === 'wh-editorial-photo-rush' ||
+      poster.layoutId === 'joy-balloon-burst' ||
+      poster.layoutId === 'joy-cotton-cloud-sky' ||
+      poster.layoutId === 'minimal-kinetic-crimson' ||
+      poster.layoutId === 'minimal-cobalt-pop' ||
+      poster.layoutId === 'minimal-paint-splash' ||
+      poster.layoutId === 'minimal-silk-ribbon';
+    const isMinimalSculpture =
+      poster.layoutId === 'wh-giant-50-crates' ||
+      poster.layoutId === 'wh-forklift-50' ||
+      poster.layoutId === 'joy-balloon-clouds' ||
+      poster.layoutId === 'joy-rainbow-bubbles' ||
+      poster.layoutId === 'joy-cotton-candy' ||
+      poster.layoutId === 'joy-candy-land' ||
+      poster.layoutId === 'joy-gummy-jelly' ||
+      poster.layoutId === 'joy-lollipop-carnival' ||
+      poster.layoutId === 'minimal-cobalt-3d' ||
+      poster.layoutId === 'minimal-crimson-foil' ||
+      poster.layoutId === 'minimal-gold-obsidian' ||
+      poster.layoutId === 'minimal-cloud-3d';
+
     const baseDiscount =
-      poster.layoutId === 'product-collection'
-        ? 52
-        : poster.layoutId === 'product-hero'
-          ? 62
-          : poster.layoutId === 'shopping-day' || poster.layoutId === 'sibling-campaign'
-            ? 64
-            : 60;
+      poster.layoutId === 'wh-isometric-rush'
+        ? 78
+        : poster.layoutId === 'wh-gates-open' ||
+            poster.layoutId === 'wh-cart-sprint' ||
+            poster.layoutId === 'wh-cobalt-rush' ||
+            poster.layoutId === 'wh-red-ribbon-rush' ||
+            poster.layoutId === 'wh-editorial-photo-rush'
+          ? 84
+          : poster.layoutId === 'joy-cotton-cloud-sky'
+            ? 92
+            : poster.layoutId === 'joy-balloon-burst'
+              ? 84
+              : poster.layoutId === 'joy-candy-land' ||
+                  poster.layoutId === 'joy-lollipop-carnival'
+                ? 106
+                : poster.layoutId === 'joy-gummy-jelly'
+                  ? 96
+                  : poster.layoutId === 'minimal-kinetic-crimson'
+                    ? 92
+                    : poster.layoutId === 'minimal-cobalt-pop'
+                      ? 96
+                      : poster.layoutId === 'minimal-paint-splash'
+                        ? 80
+                        : poster.layoutId === 'minimal-silk-ribbon'
+                          ? 88
+                          : isMinimalSculpture
+                            ? 94
+                            : poster.layoutId === 'product-collection'
+                              ? 76
+                              : poster.layoutId === 'product-hero'
+                                ? 64
+                                : poster.layoutId === 'shopping-day'
+                                  ? 80
+                                  : poster.layoutId === 'sibling-campaign'
+                                    ? 72
+                                    : 80;
     const discountSize = Math.round(baseDiscount * text.discountScale);
-    const discountTracking = Math.round(discountSize * 0.03);
 
-    ctx.font = `${fonts.displayWeight} ${discountSize}px ${fonts.displayFamily}`;
-    ctx.fillStyle = textColor;
+    const rawLines = text.discount
+      .toUpperCase()
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
 
-    const lines = wrapTrackedText(ctx, text.discount.toUpperCase(), maxBlockWidth, discountTracking);
-    for (const line of lines) {
-      drawTrackedLine(ctx, line, anchorX, cursorY, text.align, discountTracking);
-      cursorY += discountSize * 1.06;
+    const useSalePillOnWord =
+      poster.layoutId === 'wh-gates-open' ||
+      poster.layoutId === 'wh-cart-sprint' ||
+      poster.layoutId === 'wh-giant-50-crates' ||
+      poster.layoutId === 'wh-isometric-rush' ||
+      poster.layoutId === 'wh-cobalt-rush' ||
+      poster.layoutId === 'wh-forklift-50' ||
+      poster.layoutId === 'wh-red-ribbon-rush' ||
+      poster.layoutId === 'wh-editorial-photo-rush' ||
+      poster.layoutId === 'joy-balloon-clouds' ||
+      poster.layoutId === 'joy-rainbow-bubbles' ||
+      poster.layoutId === 'joy-cotton-candy' ||
+      poster.layoutId === 'joy-balloon-burst' ||
+      poster.layoutId === 'joy-cotton-cloud-sky' ||
+      poster.layoutId === 'minimal-kinetic-crimson' ||
+      poster.layoutId === 'minimal-paint-splash' ||
+      poster.layoutId === 'minimal-cloud-3d';
+
+    // Group consecutive non-percentage lines into a single sleek pill when pill mode is active
+    const pillLinesBuffer: string[] = [];
+    const flushPillBuffer = () => {
+      if (pillLinesBuffer.length === 0) return;
+      const isMultiLinePill = pillLinesBuffer.length > 1;
+      const longestLen = Math.max(...pillLinesBuffer.map((l) => l.length));
+      const basePillSize = isMultiLinePill
+        ? poster.layoutId === 'joy-balloon-burst'
+          ? 31
+          : 35
+        : longestLen > 14
+          ? 38
+          : Math.round(discountSize * 0.68);
+      const pillFontSize = Math.round(basePillSize * text.discountScale);
+      const pillTrack = Math.round(pillFontSize * (longestLen > 14 ? 0.06 : 0.16));
+      ctx.font = `800 ${pillFontSize}px "Montserrat", "Manrope", sans-serif`;
+
+      const maxLineW = Math.max(
+        ...pillLinesBuffer.map((l) => measureTrackedWidth(ctx, l, pillTrack))
+      );
+      const padX = Math.round(pillFontSize * (isMultiLinePill ? 1.15 : 1.05));
+      const padY = Math.round(pillFontSize * (isMultiLinePill ? 0.56 : 0.52));
+      const lineGap = Math.round(pillFontSize * 0.28);
+      const pillW = Math.min(W - 84, maxLineW + padX * 2);
+      const pillH =
+        pillLinesBuffer.length * pillFontSize +
+        (pillLinesBuffer.length - 1) * lineGap +
+        padY * 2;
+      const pillRadius = isMultiLinePill ? Math.round(pillH * 0.32) : 999;
+
+      let pillX = anchorX;
+      if (text.align === 'center') pillX = anchorX - pillW / 2;
+      else if (text.align === 'right') pillX = anchorX - pillW;
+
+      const pillFill = accentColor;
+      const pillText = isLightColor(accentColor)
+        ? poster.layoutId === 'joy-cotton-cloud-sky' ||
+          poster.layoutId === 'wh-cobalt-rush'
+          ? '#133185'
+          : '#780A19'
+        : '#FFFDF8';
+
+      ctx.save();
+      ctx.shadowColor = isLightColor(poster.backgroundColor)
+        ? rgba(accentColor, 0.32)
+        : 'rgba(0, 0, 0, 0.34)';
+      ctx.shadowBlur = 26;
+      ctx.shadowOffsetY = 12;
+      ctx.beginPath();
+      ctx.roundRect(pillX, cursorY, pillW, pillH, pillRadius);
+      ctx.fillStyle = pillFill;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = pillText;
+      ctx.textBaseline = 'middle';
+      const contentH =
+        pillLinesBuffer.length * pillFontSize +
+        (pillLinesBuffer.length - 1) * lineGap;
+      let lineCenterY = cursorY + (pillH - contentH) / 2 + pillFontSize / 2 + 1;
+      for (const pl of pillLinesBuffer) {
+        drawTrackedLine(ctx, pl, pillX + pillW / 2, lineCenterY, 'center', pillTrack);
+        lineCenterY += pillFontSize + lineGap;
+      }
+      ctx.restore();
+
+      cursorY += pillH + 16;
+      pillLinesBuffer.length = 0;
+    };
+
+    for (let li = 0; li < rawLines.length; li++) {
+      const rawLine = rawLines[li];
+      const isHeroPercent = /^-?\d+%$/.test(rawLine);
+
+      if (isHeroPercent) {
+        flushPillBuffer();
+        const heroMultiplier =
+          poster.layoutId === 'wh-isometric-rush'
+            ? 1.92
+            : poster.layoutId === 'wh-gates-open' ||
+                poster.layoutId === 'wh-cart-sprint' ||
+                poster.layoutId === 'wh-cobalt-rush' ||
+                poster.layoutId === 'wh-red-ribbon-rush' ||
+                poster.layoutId === 'wh-editorial-photo-rush'
+              ? 2.35
+              : poster.layoutId === 'joy-cotton-cloud-sky'
+                ? 3.15
+                : poster.layoutId === 'joy-balloon-burst'
+                  ? 2.85
+                  : poster.layoutId === 'minimal-kinetic-crimson'
+                    ? 3.35
+                    : poster.layoutId === 'minimal-cobalt-pop'
+                      ? 3.5
+                      : poster.layoutId === 'minimal-paint-splash'
+                        ? 2.85
+                        : poster.layoutId === 'minimal-silk-ribbon'
+                          ? 2.55
+                          : 1.72;
+        const lineSize = Math.round(discountSize * heroMultiplier);
+        const lineTracking = Math.round(lineSize * -0.02);
+
+        ctx.save();
+        ctx.font = `${fonts.displayWeight} ${lineSize}px ${fonts.displayFamily}`;
+        if (
+          poster.layoutId === 'joy-cotton-cloud-sky' ||
+          poster.layoutId === 'wh-gates-open' ||
+          poster.layoutId === 'wh-cart-sprint'
+        ) {
+          ctx.shadowColor = 'rgba(22, 68, 152, 0.38)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = '#FFFFFF';
+        } else if (poster.layoutId === 'wh-cobalt-rush') {
+          ctx.shadowColor = 'rgba(4, 18, 66, 0.45)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = '#FFFFFF';
+        } else if (poster.layoutId === 'wh-red-ribbon-rush') {
+          ctx.shadowColor = 'rgba(72, 4, 14, 0.46)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = '#FFFFFF';
+        } else if (
+          poster.layoutId === 'wh-editorial-photo-rush' ||
+          poster.layoutId === 'wh-isometric-rush'
+        ) {
+          ctx.shadowColor = 'rgba(20, 34, 78, 0.16)';
+          ctx.shadowBlur = 22;
+          ctx.shadowOffsetY = 8;
+          ctx.fillStyle = textColor;
+        } else if (poster.layoutId === 'joy-balloon-burst') {
+          ctx.shadowColor = 'rgba(20, 44, 128, 0.16)';
+          ctx.shadowBlur = 24;
+          ctx.shadowOffsetY = 10;
+          ctx.fillStyle = textColor;
+        } else if (poster.layoutId === 'minimal-cobalt-pop') {
+          ctx.shadowColor = '#0E235C';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetX = 10;
+          ctx.shadowOffsetY = 12;
+          ctx.fillStyle = '#FFFDF8';
+        } else if (poster.layoutId === 'minimal-kinetic-crimson') {
+          ctx.shadowColor = 'rgba(72, 4, 14, 0.42)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetY = 14;
+          ctx.fillStyle = textColor;
+        } else if (poster.layoutId === 'minimal-silk-ribbon') {
+          ctx.fillStyle = accentColor;
+        } else if (poster.layoutId === 'minimal-paint-splash') {
+          ctx.shadowColor = 'rgba(20, 19, 22, 0.12)';
+          ctx.shadowBlur = 24;
+          ctx.shadowOffsetY = 8;
+          ctx.fillStyle = textColor;
+        } else {
+          ctx.fillStyle = isLightColor(poster.backgroundColor) ? accentColor : textColor;
+        }
+
+        drawTrackedLine(ctx, rawLine, anchorX, cursorY, text.align, lineTracking);
+        ctx.restore();
+
+        cursorY += lineSize * (isMinimalHero ? 0.96 : 0.96);
+        if (poster.layoutId === 'minimal-cobalt-pop') {
+          cursorY = Math.max(cursorY, Math.round(H * 0.745));
+        } else if (useSalePillOnWord) {
+          cursorY += 20;
+        }
+        continue;
+      }
+
+      if (useSalePillOnWord) {
+        pillLinesBuffer.push(rawLine);
+        continue;
+      }
+
+      ctx.save();
+      const effectiveSize =
+        isMinimalSculpture && rawLine.length > 10
+          ? Math.round(52 * text.discountScale)
+          : isMinimalSculpture && rawLines.length > 1
+            ? Math.round(52 * text.discountScale)
+            : discountSize;
+      const effectiveTracking = Math.round(
+        effectiveSize * (isMinimalSculpture && rawLine.length > 10 ? 0.06 : isMinimalSculpture ? 0.1 : 0.022)
+      );
+      ctx.font = `${fonts.displayWeight} ${effectiveSize}px ${fonts.displayFamily}`;
+      if (poster.layoutId === 'minimal-cobalt-pop') {
+        ctx.fillStyle = '#133075';
+      } else {
+        ctx.fillStyle = textColor;
+      }
+      if (poster.layoutId === 'joy-lollipop-carnival') {
+        ctx.shadowColor = 'rgba(7, 20, 72, 0.45)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+      } else if (poster.layoutId === 'joy-candy-land' || poster.layoutId === 'joy-gummy-jelly') {
+        ctx.shadowColor = 'rgba(20, 28, 48, 0.14)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+      } else if (!isLightColor(poster.backgroundColor) && poster.layoutId !== 'minimal-cobalt-pop') {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 6;
+      }
+
+      const wrapped = wrapTrackedText(ctx, rawLine, maxBlockWidth, effectiveTracking);
+      for (const line of wrapped) {
+        drawTrackedLine(ctx, line, anchorX, cursorY, text.align, effectiveTracking);
+        cursorY += effectiveSize * 1.14;
+      }
+      ctx.restore();
     }
-    cursorY += 10;
+    flushPillBuffer();
+    cursorY += 12;
   }
 
-  // 3. Subtitle placement:
-  // Only place subtitle at the bottom on clean studio product spreads (05, 07, 10)
-  // where the bottom surface is open studio paper — NEVER over 3D props or full-body figures.
+  // 3. Subtitle placement
   const placeSubtitleAtBottom =
     !isRightColumnHero &&
     text.offsetY < 45 &&
-    (poster.layoutId === 'product-collection' ||
-      poster.layoutId === 'flat-lay' ||
-      poster.layoutId === 'artistic-product');
+    poster.layoutId === 'product-collection';
 
   if (text.showSubtitle && text.subtitle.trim()) {
     const subtitleSize = Math.round(
-      (fonts.subtitleItalic ? 25 : 17) * text.subtitleScale
+      (fonts.subtitleItalic ? 24 : 17) * text.subtitleScale
     );
     const subTracking = fonts.subtitleItalic
-      ? Math.round(subtitleSize * 0.035)
-      : Math.round(subtitleSize * 0.14);
+      ? Math.round(subtitleSize * 0.02)
+      : Math.round(subtitleSize * 0.04);
     const stylePrefix = fonts.subtitleItalic ? 'italic ' : '';
 
     ctx.font = `${stylePrefix}500 ${subtitleSize}px ${fonts.subtitleFamily}`;
-    const subtitleDisplay = fonts.subtitleItalic
-      ? text.subtitle
-      : text.subtitle.toUpperCase();
+    const subtitleDisplay = text.subtitle;
 
     if (placeSubtitleAtBottom) {
       const bottomSubColor =
@@ -754,46 +1157,55 @@ function drawEditorialTypography(ctx: CanvasRenderingContext2D, poster: PosterCo
           : textColor;
       ctx.fillStyle = rgba(bottomSubColor, 0.92);
 
-      const subY =
-        poster.layoutId === 'product-collection'
-          ? H - 140
-          : poster.backgroundTreatment === 'framed'
-            ? H - 116
-            : H - 122;
-      const lines = wrapTrackedText(ctx, subtitleDisplay, W - 160, subTracking);
-      let y = subY - (lines.length - 1) * (subtitleSize * 1.25);
+      const lines = wrapTrackedText(ctx, subtitleDisplay, W - 140, subTracking);
+      const lineStep = subtitleSize * 1.32;
+      const totalH = lines.length * lineStep;
+      let y = H - 116 - totalH;
       for (const line of lines) {
         drawTrackedLine(ctx, line, W / 2, y, 'center', subTracking);
-        y += subtitleSize * 1.26;
+        y += lineStep;
       }
     } else {
-      ctx.fillStyle = rgba(textColor, 0.9);
+      ctx.fillStyle = rgba(textColor, 0.92);
       const lines = wrapTrackedText(ctx, subtitleDisplay, maxBlockWidth, subTracking);
       for (const line of lines) {
         drawTrackedLine(ctx, line, anchorX, cursorY, text.align, subTracking);
-        cursorY += subtitleSize * 1.28;
+        cursorY += subtitleSize * 1.3;
       }
     }
   }
 
-  // 4. Footer cleanly anchored along bottom safe margin
+  // 4. Multi-line Footer cleanly anchored along bottom safe margin (matching Poster 01's 2-line rhythm)
   if (text.showFooter && text.footer.trim()) {
-    const footerSize = 13;
-    const footerTracking = 3.0;
-    ctx.font = `500 ${footerSize}px "DM Sans", sans-serif`;
+    const footerSize = 15;
+    const footerTracking = 1.0;
+    ctx.font = `600 ${footerSize}px "Manrope", sans-serif`;
 
     const footerColor =
-      poster.layoutId === 'winter-campaign' && poster.backgroundTreatment === 'natural'
-        ? '#F7F1E8'
-        : poster.backgroundTreatment === 'framed'
-          ? isLightColor(poster.backgroundColor)
-            ? '#1C1917'
-            : '#F7F1E8'
+      poster.backgroundTreatment === 'framed'
+        ? isLightColor(poster.backgroundColor)
+          ? '#1C1917'
+          : '#F7F1E8'
+        : poster.layoutId === 'winter-campaign'
+          ? '#F7F1E8'
           : textColor;
 
-    ctx.fillStyle = rgba(footerColor, 0.86);
-    const footerY = H - 44;
-    drawTrackedLine(ctx, text.footer.toUpperCase(), W / 2, footerY, 'center', footerTracking);
+    ctx.fillStyle = rgba(footerColor, 0.9);
+    const footerLines = text.footer
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const lineH = 24;
+    const totalFooterH = footerLines.length * lineH;
+    const bottomAnchor =
+      poster.backgroundTreatment === 'framed'
+        ? H - Math.max(30, Math.round((poster.frameWidth + 78 - totalFooterH) / 2))
+        : H - 24;
+    let fy = bottomAnchor - totalFooterH;
+    for (const line of footerLines) {
+      drawTrackedLine(ctx, line, W / 2, fy, 'center', footerTracking);
+      fy += lineH;
+    }
   }
 
   ctx.restore();
@@ -842,13 +1254,16 @@ export async function renderPosterToCanvas(
 
   const selectedProduct = resolveProductAsset(poster, customProducts);
 
-  // Preload every image required for this poster BEFORE touching the canvas context
   const logoPromise = poster.logo.dataUrl
     ? loadImage(poster.logo.dataUrl).catch(() => null)
     : Promise.resolve<HTMLImageElement | null>(null);
 
   let mainImg: HTMLImageElement | null = null;
   let panelImgs: Array<HTMLImageElement | null> = [];
+
+  const isPureVectorPoster =
+    poster.layoutId === 'minimal-kinetic-crimson' ||
+    poster.layoutId === 'minimal-cobalt-pop';
 
   if (poster.layoutId === 'product-collection') {
     const panelUrls = COLLECTION_PANELS.map((p, idx) =>
@@ -857,14 +1272,13 @@ export async function renderPosterToCanvas(
     panelImgs = await Promise.all(
       panelUrls.map((url) => loadImage(url).catch(() => null))
     );
-  } else {
+  } else if (!isPureVectorPoster || selectedProduct) {
     const imgUrl = selectedProduct ? selectedProduct.url : poster.defaultArtworkUrl;
     mainImg = await loadImage(imgUrl).catch(() => null);
   }
 
   const logoImg = await logoPromise;
 
-  // Synchronous atomic draw with absolute transform matrix
   const targetW = Math.round(POSTER_BASE_WIDTH * options.scale);
   const targetH = Math.round(POSTER_BASE_HEIGHT * options.scale);
 
@@ -881,6 +1295,10 @@ export async function renderPosterToCanvas(
 
   if (poster.layoutId === 'product-collection') {
     drawCollectionPosterSync(ctx, poster, selectedProduct, panelImgs);
+  } else if (poster.layoutId === 'minimal-kinetic-crimson' && !selectedProduct) {
+    drawKineticCrimsonPosterSync(ctx, poster);
+  } else if (poster.layoutId === 'minimal-cobalt-pop' && !selectedProduct) {
+    drawCobaltPopPosterSync(ctx, poster);
   } else {
     drawPhotographicPosterSync(ctx, poster, selectedProduct, mainImg);
   }

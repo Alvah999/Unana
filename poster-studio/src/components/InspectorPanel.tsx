@@ -15,6 +15,7 @@ import {
   Upload,
 } from 'lucide-react';
 import {
+  BRAND_LOGO_URL,
   BRAND_PALETTE,
   PRODUCT_CATALOG,
   TEXT_COLOR_SWATCHES,
@@ -41,7 +42,22 @@ interface InspectorPanelProps {
   onAddCustomProduct: (asset: ProductAsset) => void;
 }
 
-const DISCOUNT_PRESETS = ['UP TO 50% OFF', '40% OFF', '30% OFF', 'FINAL SALE'];
+const COUNTDOWN_PRESETS = [
+  'ХЯМДРАЛ ЭХЭЛЛЭЭ',
+  '5 ХОНОГ ҮЛДЛЭЭ',
+  '4 ХОНОГ ҮЛДЛЭЭ',
+  '3 ХОНОГ ҮЛДЛЭЭ',
+  '2 ХОНОГ ҮЛДЛЭЭ',
+  '1 ХОНОГ ҮЛДЛЭЭ',
+  'СҮҮЛИЙН ӨДӨР',
+];
+
+const DISCOUNT_PRESETS = [
+  '50% ХҮРТЭЛ ХЯМДРАЛ',
+  'ИХ ХЯМДРАЛ 50%',
+  '40% ХҮРТЭЛ ХЯМДРАЛ',
+  'ӨВЛИЙН ХЯМДРАЛ',
+];
 
 const TYPOGRAPHY_PRESETS: Array<{
   id: TypographyPreset;
@@ -49,8 +65,8 @@ const TYPOGRAPHY_PRESETS: Array<{
   desc: string;
 }> = [
   { id: 'couture', label: 'Couture Serif', desc: 'Playfair + Garamond' },
-  { id: 'editorial', label: 'Modern Editorial', desc: 'Refined Swiss' },
-  { id: 'campaign', label: 'Bold Campaign', desc: 'Syne Display' },
+  { id: 'editorial', label: 'Modern Editorial', desc: 'Playfair + Manrope' },
+  { id: 'campaign', label: 'Bold Campaign', desc: 'Montserrat Display' },
 ];
 
 const BACKGROUND_TREATMENTS: Array<{
@@ -270,9 +286,67 @@ export function InspectorPanel({
                     text: { ...p.text, headline: e.target.value },
                   }))
                 }
-                placeholder="UNANA KIDSWEAR"
+                placeholder="UNANA"
                 className="w-full rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-sm text-[#F7F1E8] placeholder:text-[#F7F1E8]/25 focus:border-[#B82032] focus:outline-none"
               />
+            </div>
+
+            {/* Countdown Tag */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-semibold tracking-wider text-[#F7F1E8]/65 uppercase">
+                  Countdown / Тоолол
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange((p) => ({
+                      ...p,
+                      text: { ...p.text, showCountdown: !p.text.showCountdown },
+                    }))
+                  }
+                  className="text-[11px] text-[#F7F1E8]/50 hover:text-[#F7F1E8]"
+                >
+                  {poster.text.showCountdown ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              <input
+                type="text"
+                value={poster.text.countdown}
+                onChange={(e) =>
+                  onChange((p) => ({
+                    ...p,
+                    text: { ...p.text, countdown: e.target.value },
+                  }))
+                }
+                placeholder="ХЯМДРАЛ ЭХЭЛЛЭЭ"
+                className="w-full rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-sm font-medium text-[#E8BB4F] placeholder:text-[#F7F1E8]/25 focus:border-[#B82032] focus:outline-none"
+              />
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {COUNTDOWN_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() =>
+                      onChange((p) => ({
+                        ...p,
+                        text: {
+                          ...p.text,
+                          countdown: preset,
+                          showCountdown: true,
+                        },
+                      }))
+                    }
+                    className={`rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                      poster.text.countdown === preset
+                        ? 'border-[#E8BB4F] bg-[#E8BB4F]/20 text-[#E8BB4F]'
+                        : 'border-white/10 bg-white/[0.03] text-[#F7F1E8]/60 hover:border-white/25 hover:text-[#F7F1E8]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Discount Percentage */}
@@ -381,8 +455,8 @@ export function InspectorPanel({
                   {poster.text.showFooter ? 'Hide' : 'Show'}
                 </button>
               </div>
-              <input
-                type="text"
+              <textarea
+                rows={2}
                 value={poster.text.footer}
                 onChange={(e) =>
                   onChange((p) => ({
@@ -390,8 +464,8 @@ export function InspectorPanel({
                     text: { ...p.text, footer: e.target.value },
                   }))
                 }
-                placeholder="SEASONAL SALE · IN-STORE & ONLINE"
-                className="w-full rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs text-[#F7F1E8] placeholder:text-[#F7F1E8]/25 focus:border-[#B82032] focus:outline-none"
+                placeholder={'Зүүн 4 зам, Хархорум плаза, 2 давхар, 201 тоот\nУтас: 8030-0604'}
+                className="w-full resize-none rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs text-[#F7F1E8] placeholder:text-[#F7F1E8]/25 focus:border-[#B82032] focus:outline-none"
               />
             </div>
 
@@ -399,19 +473,19 @@ export function InspectorPanel({
               type="button"
               onClick={() => {
                 onSyncCopyToAll();
-                flashNotice('Promotional copy applied across all 10 posters.');
+                flashNotice('Бүх 8 постерт текст амжилттай шинэчлэгдлээ.');
               }}
               className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-medium text-[#F7F1E8]/85 transition-colors hover:border-white/25 hover:bg-white/[0.08]"
             >
               <Copy className="h-3.5 w-3.5" />
-              Apply This Copy to All 10 Posters
+              Apply This Copy to All 8 Posters
             </button>
 
             {/* Brand Logo Upload */}
             <div className="space-y-3 border-t border-white/10 pt-4">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold tracking-wider text-[#F7F1E8]/65 uppercase">
-                  Brand Logo Upload
+                  UNANA Brand Logo
                 </span>
                 {poster.logo.dataUrl && (
                   <button
@@ -438,19 +512,37 @@ export function InspectorPanel({
               />
 
               {!poster.logo.dataUrl ? (
-                <button
-                  type="button"
-                  onClick={() => logoInputRef.current?.click()}
-                  className="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/20 bg-white/[0.02] px-4 py-4 text-center transition-colors hover:border-[#E8BB4F]/60 hover:bg-white/[0.04]"
-                >
-                  <Upload className="h-4 w-4 text-[#E8BB4F]" />
-                  <span className="text-xs font-medium text-[#F7F1E8]/85">
-                    Upload UNANA Brand Logo
-                  </span>
-                  <span className="text-[10px] text-[#F7F1E8]/45">
-                    Transparent PNG or SVG recommended
-                  </span>
-                </button>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange((p) => ({
+                        ...p,
+                        logo: {
+                          ...p.logo,
+                          dataUrl: BRAND_LOGO_URL,
+                          fileName: 'unana-logo.png',
+                        },
+                      }))
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#E8BB4F]/40 bg-[#E8BB4F]/10 px-3 py-2 text-xs font-medium text-[#E8BB4F] hover:bg-[#E8BB4F]/20"
+                  >
+                    Use Original UNANA Logo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    className="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/20 bg-white/[0.02] px-4 py-3.5 text-center transition-colors hover:border-[#E8BB4F]/60 hover:bg-white/[0.04]"
+                  >
+                    <Upload className="h-4 w-4 text-[#E8BB4F]" />
+                    <span className="text-xs font-medium text-[#F7F1E8]/85">
+                      Upload Custom Logo
+                    </span>
+                    <span className="text-[10px] text-[#F7F1E8]/45">
+                      Transparent PNG or SVG recommended
+                    </span>
+                  </button>
+                </div>
               ) : (
                 <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
                   <div className="flex items-center gap-3">
@@ -543,11 +635,11 @@ export function InspectorPanel({
                     type="button"
                     onClick={() => {
                       onSyncLogoToAll();
-                      flashNotice('Brand logo applied across all 10 posters.');
+                      flashNotice('UNANA лого бусад 7 постерт амжилттай тавигдлаа.');
                     }}
                     className="w-full rounded-lg border border-white/12 bg-white/[0.05] py-1.5 text-[11px] font-medium text-[#F7F1E8]/85 hover:bg-white/10"
                   >
-                    Apply Logo to All 10 Posters
+                    Apply Logo to Posters 02–08
                   </button>
                 </div>
               )}

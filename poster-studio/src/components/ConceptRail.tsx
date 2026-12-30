@@ -23,7 +23,7 @@ export function ConceptRail({
             Campaign Series
           </p>
           <p className="text-xs font-medium text-[#F7F1E8]/90">
-            10 Editorial Concepts
+            8 Editorial Concepts
           </p>
         </div>
         <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-medium tracking-wider text-[#E8BB4F]">

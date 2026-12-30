@@ -15,6 +15,31 @@ export type TextAlignment = 'left' | 'center' | 'right';
 export type LogoPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-center';
 
 export type PosterLayoutId =
+  | 'wh-gates-open'
+  | 'wh-cart-sprint'
+  | 'wh-giant-50-crates'
+  | 'wh-isometric-rush'
+  | 'wh-cobalt-rush'
+  | 'wh-forklift-50'
+  | 'wh-red-ribbon-rush'
+  | 'wh-editorial-photo-rush'
+  | 'joy-balloon-clouds'
+  | 'joy-rainbow-bubbles'
+  | 'joy-cotton-candy'
+  | 'joy-candy-land'
+  | 'joy-balloon-burst'
+  | 'joy-gummy-jelly'
+  | 'joy-cotton-cloud-sky'
+  | 'joy-lollipop-carnival'
+  | 'minimal-cobalt-3d'
+  | 'minimal-crimson-foil'
+  | 'minimal-kinetic-crimson'
+  | 'minimal-silk-ribbon'
+  | 'minimal-paint-splash'
+  | 'minimal-gold-obsidian'
+  | 'minimal-cobalt-pop'
+  | 'minimal-cloud-3d'
+  | 'approved-original'
   | 'campaign-50'
   | 'number-3'
   | 'shopping-day'
@@ -39,10 +64,12 @@ export interface ProductAsset {
 
 export interface PosterTextConfig {
   headline: string;
+  countdown: string;
   discount: string;
   subtitle: string;
   footer: string;
   showHeadline: boolean;
+  showCountdown: boolean;
   showDiscount: boolean;
   showSubtitle: boolean;
   showFooter: boolean;
